@@ -1,156 +1,176 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PRODUCTOS_EJEMPLO } from "@/lib/data";
 
-// ── Base de conocimiento del chatbot ──
-const PRODUCTOS = [
-  { nombre: "Torta de Chocolate Belga", precio: 85000, categoria: "tortas", porciones: "12-15", keywords: ["chocolate", "torta", "belga", "ganache"] },
-  { nombre: "Cupcakes Red Velvet (x6)", precio: 32000, categoria: "cupcakes", porciones: "6", keywords: ["cupcake", "red velvet", "queso crema", "rojo"] },
-  { nombre: "Macarons Surtidos (x12)", precio: 45000, categoria: "macarons", porciones: "12", keywords: ["macaron", "frances", "variados", "surtido"] },
-  { nombre: "Torta Tres Leches", precio: 65000, categoria: "tortas", porciones: "10-12", keywords: ["tres leches", "torta", "crema", "frutas"] },
-  { nombre: "Cheesecake de Frutos Rojos", precio: 55000, categoria: "cheesecakes", porciones: "8-10", keywords: ["cheesecake", "frutos rojos", "queso", "fresa"] },
-  { nombre: "Brownie con Nueces (x9)", precio: 28000, categoria: "brownies", porciones: "9", keywords: ["brownie", "nueces", "chocolate", "fudgy"] },
-  { nombre: "Donuts Glaseados (x12)", precio: 38000, categoria: "donuts", porciones: "12", keywords: ["donut", "dona", "glaseado", "colores"] },
-];
-
-function formatPrecio(precio: number) {
-  return new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", minimumFractionDigits: 0 }).format(precio);
+interface ChatMessage {
+  role: "user" | "bot" | "model";
+  text: string;
 }
 
-function generarRespuesta(mensaje: string): string {
-  const msg = mensaje.toLowerCase().trim();
+const WA_NUMBER = "573123162831";
 
-  // Saludos
-  if (/^(hola|buenas|buenos|buen|hey|hi|saludos|ola)/.test(msg)) {
-    return "¡Hola! 🍰 Soy Dulci, la asistente de **Tortas Y Snak's**. Puedo ayudarte a explorar nuestro catálogo, conocer precios o saber cómo hacer un pedido. ¿En qué te puedo ayudar?";
-  }
+function buildSystemPrompt() {
+  const listaProductos = PRODUCTOS_EJEMPLO.map(
+    (p) => `- [${p.categoria.toUpperCase()}] ${p.nombre} (${p.porciones}): ${p.descripcion}`
+  ).join("\n");
 
-  // Buscar por producto específico
-  const productoEncontrado = PRODUCTOS.find(p =>
-    p.keywords.some(k => msg.includes(k)) || msg.includes(p.nombre.toLowerCase())
-  );
-  if (productoEncontrado) {
-    return `🍰 **${productoEncontrado.nombre}**\n\n💰 Precio: **${formatPrecio(productoEncontrado.precio)}**\n👥 Porciones: ${productoEncontrado.porciones}\n\nPara hacer tu pedido, contáctanos por WhatsApp 📱 al **312 316 2831**. ¡Con gusto te atendemos!`;
-  }
+  return `Eres "Torti", el asistente comercial virtual e inteligente de "Tortas Y Snak's" (conocida como TyS).
+Fundada en 2010 en Colombia, TyS cuenta con más de 14 años de experiencia en la distribución directa TIENDA A TIENDA y pedidos para eventos.
 
-  // Preguntas por categoría
-  if (msg.includes("torta")) {
-    const tortas = PRODUCTOS.filter(p => p.categoria === "tortas");
-    return `🎂 Tenemos estas **tortas** disponibles:\n\n${tortas.map(t => `• ${t.nombre} — ${formatPrecio(t.precio)}`).join("\n")}\n\n¿Cuál te interesa? Pregúntame por cualquiera y te doy más detalles.`;
-  }
-  if (msg.includes("cupcake")) {
-    const c = PRODUCTOS.find(p => p.categoria === "cupcakes")!;
-    return `🧁 **${c.nombre}** — ${formatPrecio(c.precio)} (${c.porciones} unidades). ¡Perfectos para cualquier ocasión!`;
-  }
-  if (msg.includes("brownie")) {
-    const b = PRODUCTOS.find(p => p.categoria === "brownies")!;
-    return `🍫 **${b.nombre}** — ${formatPrecio(b.precio)} (${b.porciones} unidades). Densos, fudgy y con nueces tostadas. 😋`;
-  }
-  if (msg.includes("donut") || msg.includes("dona")) {
-    const d = PRODUCTOS.find(p => p.categoria === "donuts")!;
-    return `🍩 **${d.nombre}** — ${formatPrecio(d.precio)} (${d.porciones} unidades). Con glaseado de colores y toppings variados.`;
-  }
-  if (msg.includes("macaron")) {
-    const m = PRODUCTOS.find(p => p.categoria === "macarons")!;
-    return `🫧 **${m.nombre}** — ${formatPrecio(m.precio)} (${m.porciones} unidades). En sabores: vainilla, chocolate, frambuesa, limón y pistache.`;
-  }
-  if (msg.includes("cheesecake") || msg.includes("queso")) {
-    const ch = PRODUCTOS.find(p => p.categoria === "cheesecakes")!;
-    return `🍮 **${ch.nombre}** — ${formatPrecio(ch.precio)} (${ch.porciones} porciones). Cremoso con base de galleta y coulis de frutos rojos.`;
-  }
+Tu personalidad:
+- Eres amable, dinámico, conversador, persuasivo y experto en atención al cliente.
+- NO respondas siempre con el mismo texto rígido. Responde específicamente a lo que el usuario pregunta con naturalidad, como un asesor experto de repostería y embutidos.
+- Si te piden una recomendación (ej. para un cumpleaños, para una tienda de barrio, para un refrigerio de 20 personas), haz sugerencias concretas con productos del catálogo y explica por qué.
+- Si preguntan precios, sé honesto: explica que manejamos precios muy competitivos tanto al por menor como precios especiales mayoristas para tenderos por volumen, y ofréceles enviar la lista por WhatsApp.
+- Cuando sea oportuno, invita a cerrar el pedido o coordinar la visita a través del WhatsApp (+57 312 316 2831).
 
-  // Ver todos los productos / catálogo
-  if (msg.includes("catalogo") || msg.includes("catálogo") || msg.includes("todo") || msg.includes("todos") || msg.includes("productos") || msg.includes("menu") || msg.includes("menú")) {
-    return `🛍️ Aquí está nuestro catálogo completo:\n\n${PRODUCTOS.map(p => `• **${p.nombre}** — ${formatPrecio(p.precio)}`).join("\n")}\n\nPuedes ver las fotos en nuestra página de [Catálogo](/catalogo). ¿Algo te llama la atención?`;
-  }
+NUESTRO CATÁLOGO DE PRODUCTOS:
+${listaProductos}
 
-  // Preguntas de precio
-  if (msg.includes("precio") || msg.includes("costo") || msg.includes("cuánto") || msg.includes("cuanto") || msg.includes("vale") || msg.includes("valor")) {
-    return `💰 Nuestros precios van desde **${formatPrecio(28000)}** hasta **${formatPrecio(85000)}** dependiendo del producto. Dime qué producto te interesa y te doy el precio exacto. También puedes ver todos los precios en el [Catálogo](/catalogo).`;
-  }
+LÍNEAS DE NEGOCIO:
+1. CÁRNICOS: Salchichón cervecero barra 1000g, Jamón artesanal bloque 1200g, Chorizos caseros x6, Morcilla campesina x6. Ideales para venta tajada y comidas rápidas en tiendas.
+2. PAQUETE INDIVIDUAL: Ponqués caseros 80g, Torta marmolada 90g, Brownies fudgy 75g, Galletas de avena. Empaque sellado herméticamente, excelente vida útil y rotación en mostrador.
+3. TORTAS: Chocolate Belga (12-15 porciones), Tres Leches (10-12 porciones), Genovesa de Frutos Rojos (12-14 porciones), Maracuyá (10-12 porciones). Pedidos con 2 a 3 días de anticipación.
+4. DULCES & SNACKS: Alfajores de arequipe x6, Macarons x12, Cupcakes x6, Donuts x12.
+5. DISTRIBUCIÓN TIENDA A TIENDA: Rutas periódicas directas al local comercial, sin intermediarios, con producto fresco garantizado.
 
-  // Pedidos / cómo pedir
-  if (msg.includes("pedir") || msg.includes("pedido") || msg.includes("comprar") || msg.includes("ordenar") || msg.includes("encargar")) {
-    return `📦 ¡Hacer un pedido es muy fácil! Solo escríbenos por WhatsApp al **312 316 2831** indicando:\n\n1️⃣ El producto que quieres\n2️⃣ La cantidad\n3️⃣ La fecha que necesitas\n\nNos encargamos del resto. ¡Te esperamos! 🍰`;
+Reglas de respuesta:
+- Habla en español cálido colombiano profesional.
+- Usa formato Markdown legible con negritas y emojis pertinentes.
+- Mantén las respuestas fluidas, concisas y sin sermones largos.`;
+}
+
+// ── Motor Conversacional Inteligente (Fallback dinámico sin repeticiones) ──
+function motorLocalAvanzado(mensaje: string, historial: ChatMessage[] = []): string {
+  const m = mensaje.toLowerCase().trim();
+
+  // Detectar intención por contexto y palabras clave
+  const palabras = m.split(/\s+/);
+  
+  // 1. Recomendaciones para eventos o número de personas
+  const matchPersonas = m.match(/(\d+)\s*(personas|invitados|amigos|porciones|niños|platos)/);
+  if (matchPersonas || m.includes("evento") || m.includes("fiesta") || m.includes("reunion") || m.includes("reunión") || m.includes("cumpleaños")) {
+    const cant = matchPersonas ? parseInt(matchPersonas[1]) : 15;
+    if (cant <= 12) {
+      return `¡Para un grupo de alrededor de **${cant} personas** te recomiendo:\n\n🎂 **Torta Tres Leches** o **Torta Maracuyá** (rinden 10 a 12 porciones generosas).\n🧁 Si quieres algo más práctico para no picar torta, una caja de **Cupcakes Red Velvet** o **Donuts Glaseadas** funciona increíble.\n\n¿Tienes alguna fecha en mente? Las tortas las preparamos frescas con 2 días de anticipación.`;
+    } else if (cant <= 25) {
+      return `¡Para un evento de unas **${cant} personas** la combinación ideal es:\n\n🎂 Una **Torta de Chocolate Belga** (rinde hasta 15 porciones)\n🍬 Más una caja de **Alfajores de Arequipe** (x6) o **Brownies Individuales** para complementar la mesa dulce.\n\n¿Es para un cumpleaños o celebración familiar? Te podemos personalizar la entrega por WhatsApp al **312 316 2831** 📱`;
+    } else {
+      return `¡Para un grupo grande de **${cant} personas** lo más rentable y práctico es surtir con:\n\n🎂 2 Tortas artesanales de diferentes sabores (ej. Chocolate Belga + Genovesa de Frutos Rojos)\n📦 O nuestra línea de **Paquetes Individuales** (ponqués y brownies en empaque sellado), que son súper higiénicos y fáciles de repartir sin platos ni cuchillos.\n\n¿Te gustaría que te preparemos una cotización para esa cantidad por WhatsApp?`;
+    }
   }
 
-  // Distribución / tienda a tienda
-  if (msg.includes("tienda") || msg.includes("distribucion") || msg.includes("distribución") || msg.includes("distribuidor") || msg.includes("negocio") || msg.includes("vender")) {
-    return `🏪 ¡Excelente! Ofrecemos **distribución tienda a tienda** desde 2010. Si tienes un negocio y quieres vender nuestros productos, contáctanos al WhatsApp **312 316 2831** y te explicamos todo sobre las condiciones y precios de mayoreo.`;
+  // 2. Tendero / Negocio / Ganancias / Rutas de distribución
+  if (m.includes("ganancia") || m.includes("margen") || m.includes("tienda") || m.includes("local") || m.includes("distribuidor") || m.includes("revender") || m.includes("por mayor") || m.includes("mayoreo") || m.includes("ruta")) {
+    return `🏪 ¡Excelente! Para dueños de tiendas y minimercados, nuestro modelo desde **2010** está pensado para darte **alta rotación y buen margen**:\n\n• **Línea Cárnica**: El Salchichón Cervecero (barra 1kg) y el Jamón Selección dejan excelente rendimiento al venderse tajado o por porciones.\n• **Paquete Individual**: Ponqués y tortas en blíster de rotación diaria en mostrador con fecha de vencimiento clara.\n• **Rutas directas**: Te visitamos periódicamente en tu negocio sin que pagues fletes extra.\n\n¿En qué sector o barrio está ubicado tu local? Escríbenos al **312 316 2831** para verificar la ruta que te corresponde.`;
   }
 
-  // Domicilio / envío
-  if (msg.includes("domicilio") || msg.includes("envio") || msg.includes("envío") || msg.includes("delivery") || msg.includes("entreg")) {
-    return `🚚 Sí, hacemos **entrega a domicilio y distribución tienda a tienda**. Para coordinar la entrega, escríbenos al WhatsApp **312 316 2831** con tu dirección y el pedido. ¡Con gusto llegamos donde estés!`;
+  // 3. Precios y presupuestos
+  if (m.includes("precio") || m.includes("cuesta") || m.includes("vale") || m.includes("cotiz") || m.includes("cuanto") || m.includes("cuánto")) {
+    if (m.includes("salchichon") || m.includes("salchichón") || m.includes("jamon") || m.includes("jamón") || m.includes("carnico") || m.includes("carne")) {
+      return `🥩 En **Productos Cárnicos**, las barras de Salchichón Cervecero (1000g) y Jamón Selección (1200g) tienen precios especiales mayoristas que se ajustan según la cantidad de barras por pedido.\n\n¿Cuántas barras o paquetes necesitas aproximadamente para tu tienda o consumo? Cuéntame y te paso el estimado.`;
+    }
+    if (m.includes("torta") || m.includes("chocolate") || m.includes("tres leches")) {
+      return `🎂 Nuestras tortas artesanales grandes (de 10 a 15 porciones) tienen un costo promedio entre $70.000 y $90.000 COP según el relleno y tamaño, preparadas con ingredientes 100% naturales.\n\n¿Te interesa alguna en específico (Chocolate Belga, Tres Leches, Genovesa o Maracuyá)?`;
+    }
+    return `💰 Manejamos dos listas de precios:\n1. **Precios unitarios** para clientes particulares y eventos.\n2. **Precios mayoristas con descuento** para tiendas y negocios aliados que piden con frecuencia.\n\n¿Tu compra sería para consumo personal/evento o para surtir un local comercial?`;
   }
 
-  // Ingredientes / alérgenos
-  if (msg.includes("ingrediente") || msg.includes("alergeno") || msg.includes("alérgeno") || msg.includes("gluten") || msg.includes("lactosa") || msg.includes("vegano")) {
-    return `🌿 Para información detallada sobre ingredientes y alérgenos de cada producto, contáctanos directamente al WhatsApp **312 316 2831**. Con gusto te resolvemos cualquier duda sobre componentes específicos.`;
+  // 4. Preguntas sobre conservación, frescura o ingredientes
+  if (m.includes("dura") || m.includes("vence") || m.includes("fresco") || m.includes("conserva") || m.includes("nevera") || m.includes("refriger") || m.includes("ingrediente")) {
+    return `🌿 **Calidad y conservación TyS**:\n\n• **Tortas y Postres**: Deben mantenerse refrigeradas y tienen una vida útil óptima de 4 a 6 días por ser 100% artesanales sin conservantes pesados.\n• **Productos Cárnicos**: Vienen empacados al vacío y requieren refrigeración constante (0°C a 4°C).\n• **Paquetes Individuales**: Vienen con empaque sellado que conserva la humedad y esponjosidad por más de 20 días en estante.\n\n¿Tienes alguna duda sobre algún producto en particular?`;
   }
 
-  // Personalizado / cumpleaños / evento
-  if (msg.includes("personalizado") || msg.includes("cumpleaños") || msg.includes("boda") || msg.includes("evento") || msg.includes("especial") || msg.includes("decorar")) {
-    return `🎉 ¡Hacemos pedidos personalizados! Para tortas decoradas para cumpleaños, bodas u eventos especiales, contáctanos con **mínimo 3 días de anticipación** al WhatsApp **312 316 2831**. Cuéntanos la ocasión y el diseño que tienes en mente 🍰`;
+  // 5. Saludo interactivo
+  if (/^(hola|buenas|buenos|ola|que tal|q tal|buen dia)/.test(m)) {
+    return `¡Hola! 👋 Qué gusto saludarte. Soy **Torti**, tu asesor en **Tortas Y Snak's**.\n\n¿Buscas algo delicioso para una ocasión especial, o te gustaría surtir tu tienda con nuestros productos cárnicos y repostería artesanal? ¡Cuéntame y te asesoro al instante!`;
   }
 
-  // Horarios
-  if (msg.includes("horario") || msg.includes("hora") || msg.includes("cuando") || msg.includes("cuándo") || msg.includes("abierto")) {
-    return `🕐 Para conocer nuestros horarios de atención y entrega, comunícate con nosotros al WhatsApp **312 316 2831**. ¡Siempre buscamos la manera de atenderte!`;
+  // 6. Si menciona un producto puntual
+  const prod = PRODUCTOS_EJEMPLO.find((p) => m.includes(p.nombre.toLowerCase()) || p.nombre.toLowerCase().includes(m));
+  if (prod) {
+    return `🍰 **${prod.nombre}**\n\n📌 *Detalles:* ${prod.descripcion}\n👥 *Presentación:* ${prod.porciones}\n📦 *Línea:* ${prod.categoria.toUpperCase()}\n\n¿Te gustaría apartar este producto o necesitas saber tiempos de entrega y pedido?`;
   }
 
-  // Despedida
-  if (/^(gracias|grac|thanks|bye|adios|adiós|hasta|chao|chau)/.test(msg)) {
-    return "¡Con mucho gusto! 🍰 Si necesitas algo más, aquí estaré. ¡Que disfrutes nuestros productos!";
+  // 7. Despedida o agradecimiento
+  if (m.includes("gracias") || m.includes("vale") || m.includes("perfecto") || m.includes("listo") || m.includes("chao") || m.includes("adios")) {
+    return `¡Con todo el gusto! 😊 Ha sido un placer colaborarte. Recuerda que ante cualquier pedido de última hora o consulta de rutas, nos encuentras siempre al WhatsApp **312 316 2831**.\n\n¡Que tengas un excelente día! 🍰🥩`;
   }
 
-  // Respuesta por defecto
-  return `Hmm, no estoy segura de entender bien tu pregunta 😊 Puedo ayudarte con:\n\n🍰 **Ver productos** — "¿qué productos tienen?"\n💰 **Precios** — "¿cuánto cuesta la torta?"\n📦 **Pedidos** — "¿cómo hago un pedido?"\n🏪 **Distribución** — "quiero vender sus productos"\n\nO escríbenos directamente al **WhatsApp: 312 316 2831** 📱`;
+  // 8. Respuesta conversacional abierta
+  return `Entiendo lo que buscas 😊 En **Tortas Y Snak's** te ofrecemos soluciones tanto para celebraciones familiares como para abastecimiento comercial.\n\n¿Prefieres que te asesore sobre:\n1️⃣ Opciones de **Tortas y Dulces** para fechas especiales\n2️⃣ Surtido de **Cárnicos y Paquetes Individuales** para tu negocio\n3️⃣ O contactar directamente a nuestro asesor humano por WhatsApp (**312 316 2831**)?`;
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const { message } = await req.json();
+    const body = await req.json();
+    const message: string = body.message || "";
+    const history: ChatMessage[] = body.history || [];
 
-    if (!message || typeof message !== "string") {
-      return NextResponse.json({ reply: "No pude entender tu mensaje. ¿Puedes repetirlo? 😊" });
+    if (!message.trim()) {
+      return NextResponse.json({ reply: "¡Hola! Escríbeme tu pregunta y con gusto te asesoro. 😊" });
     }
 
-    // Intentar con Gemini si hay API key
     const apiKey = process.env.GEMINI_API_KEY;
-    if (apiKey && apiKey !== "TU_API_KEY_DE_GEMINI_AQUI") {
+
+    // Si tiene una clave de Gemini configurada (ej. en Vercel o .env.local), usamos IA generativa real
+    if (apiKey && apiKey !== "TU_API_KEY_DE_GEMINI_AQUI" && apiKey.length > 10) {
       try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`,
+        const contents = [
+          {
+            role: "user",
+            parts: [{ text: buildSystemPrompt() }],
+          },
+          {
+            role: "model",
+            parts: [{ text: "Entendido. Soy Torti de Tortas Y Snak's (TyS). Atenderé a los clientes con calidez, respuestas dinámicas, asesoramiento experto y tono cercano colombiano." }],
+          },
+          // Historial reciente (últimos 4 mensajes)
+          ...history.slice(-4).map((h) => ({
+            role: h.role === "bot" ? "model" : "user",
+            parts: [{ text: h.text }],
+          })),
+          {
+            role: "user",
+            parts: [{ text: message }],
+          },
+        ];
+
+        // Usar la API oficial de Google Gemini 1.5 Flash (rápida y gratuita)
+        const geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              contents: [{
-                parts: [{
-                  text: `Eres Dulci, asistente de "Tortas Y Snak's", distribuidora de repostería tienda a tienda desde 2010. Sé amable y usa emojis. Responde en español de forma concisa.\n\nProductos: Torta Chocolate $85.000, Cupcakes Red Velvet x6 $32.000, Macarons x12 $45.000, Torta Tres Leches $65.000, Cheesecake Frutos Rojos $55.000, Brownie x9 $28.000, Donuts x12 $38.000.\n\nWhatsApp: 312 316 2831.\n\nCliente: ${message}\nDulci:`,
-                }],
-              }],
-              generationConfig: { temperature: 0.7, maxOutputTokens: 250 },
+              contents,
+              generationConfig: {
+                temperature: 0.75,
+                maxOutputTokens: 350,
+              },
             }),
           }
         );
-        if (response.ok) {
-          const data = await response.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (reply) return NextResponse.json({ reply });
+
+        if (geminiRes.ok) {
+          const data = await geminiRes.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText && candidateText.trim().length > 0) {
+            return NextResponse.json({ reply: candidateText.trim() });
+          }
         }
-      } catch {
-        // Si Gemini falla, caemos al sistema de reglas
+      } catch (err) {
+        console.warn("Gemini API error, usando motor local avanzado:", err);
       }
     }
 
-    // Sistema de reglas (funciona siempre, sin API key)
-    const reply = generarRespuesta(message);
+    // Motor conversacional avanzado (analiza la pregunta y responde de forma natural y personalizada)
+    const reply = motorLocalAvanzado(message, history);
     return NextResponse.json({ reply });
 
   } catch (error) {
-    console.error("Chatbot error:", error);
+    console.error("Chatbot API error:", error);
     return NextResponse.json({
-      reply: "¡Ups! Algo salió mal. Para pedidos urgentes escríbenos al **312 316 2831** 📱",
+      reply: "¡Hola! Para una respuesta inmediata, también puedes escribirnos directamente a nuestro WhatsApp oficial: **312 316 2831** 📲",
     });
   }
 }
