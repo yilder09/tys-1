@@ -1,157 +1,214 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Star, Heart, Truck } from "lucide-react";
-import { PRODUCTOS_EJEMPLO } from "@/lib/data";
+import { ArrowRight, Star, Heart, Truck, ShieldCheck, Flame, Sparkles } from "lucide-react";
+import { PRODUCTOS_EJEMPLO, CATEGORIAS } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 
-const DESTACADOS = PRODUCTOS_EJEMPLO.filter((p) => p.destacado).slice(0, 4);
+const DESTACADOS = PRODUCTOS_EJEMPLO.filter((p) => p.destacado);
 
 export default function Home() {
+  const lineasProducto = [
+    {
+      id: "tortas",
+      titulo: "Tortas & Pasteles",
+      emoji: "🎂",
+      desc: "Tortas artesanales para eventos, cumpleaños y celebraciones. Chocolate Belga, Tres Leches y más.",
+      href: "/catalogo?categoria=tortas",
+      color: "from-red-950 to-red-800",
+    },
+    {
+      id: "carnicos",
+      titulo: "Productos Cárnicos",
+      emoji: "🥩",
+      desc: "Salchichón cervecero, jamón cocido, chorizos y morcilla para mostrador y tienda de barrio.",
+      href: "/catalogo?categoria=carnicos",
+      color: "from-red-900 to-red-700",
+    },
+    {
+      id: "individual",
+      titulo: "Paquete Individual",
+      emoji: "📦",
+      desc: "Ponqués, brownies y galletas con empaque individual hermético listos para exhibir y vender.",
+      href: "/catalogo?categoria=individual",
+      color: "from-red-800 to-amber-700",
+    },
+    {
+      id: "dulces",
+      titulo: "Dulces & Snacks",
+      emoji: "🍬",
+      desc: "Alfajores de arequipe, macarons, cupcakes y delicias para surtir con calidad garantizada.",
+      href: "/catalogo?categoria=dulces",
+      color: "from-red-900 to-amber-800",
+    },
+  ];
+
   return (
     <div className="min-h-screen">
-      {/* ── HERO ── */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white">
-        {/* Decorative blobs */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-rose-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob" />
-        <div className="absolute top-40 right-10 w-72 h-72 bg-amber-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000" />
-        <div className="absolute bottom-20 left-1/3 w-72 h-72 bg-violet-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-4000" />
+      {/* ── HERO IMPONENTE ROJO TyS ── */}
+      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-red-950 via-[#700b1a] to-red-900 text-white pt-24 pb-16 px-4">
+        {/* Glows y elementos decorativos de fondo */}
+        <div className="absolute top-10 left-10 w-96 h-96 bg-red-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob animation-delay-2000" />
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
-        <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-sm border border-rose-200 rounded-full px-4 py-2 text-sm font-medium text-rose-900 mb-6 shadow-sm">
-            <Star size={14} fill="#e85d9b" className="text-rose-700" />
-            Repostería artesanal desde 2018
+        <div className="relative z-10 text-center max-w-4xl mx-auto">
+          {/* Badge de trayectoria */}
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-5 py-2 text-xs font-bold uppercase tracking-widest text-amber-300 mb-8 shadow-inner">
+            <Flame size={14} className="text-amber-400" />
+            Tortas Y Snak&apos;s • Distribución Tienda a Tienda desde 2010
           </div>
 
-          <h1 className="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
-            <span className="gradient-text">Sabores que</span>
-            <br />
-            <span className="text-rose-950">enamoran 🍰</span>
+          <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6 leading-tight tracking-tight text-white drop-shadow-md">
+            El Sabor y la Variedad que tu{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-white">
+              Negocio Necesita
+            </span>
           </h1>
 
-          <p className="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-            Distribuimos nuestros productos directamente a tiendas desde 2010.
-            Tortas, snacks y delicias artesanales con entrega tienda a tienda.
+          <p className="text-base sm:text-lg md:text-xl text-red-100/90 mb-10 max-w-2xl mx-auto leading-relaxed">
+            Abastecemos tiendas, minimercados y negocios con lo mejor en <strong>tortas, productos cárnicos, paquetes individuales y repostería artesanal</strong> sin intermediarios.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
               href="/catalogo"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-800 to-amber-700 text-white font-bold px-8 py-4 rounded-full text-lg hover:opacity-90 transition-opacity shadow-lg shadow-rose-300/40"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-red-950 font-black px-8 py-4 rounded-full text-base shadow-xl shadow-amber-950/40 transition-all transform hover:-translate-y-0.5"
             >
-              Ver Catálogo <ArrowRight size={20} />
+              Explorar Catálogo Completo <ArrowRight size={18} />
             </Link>
             <a
-              href="https://wa.me/573123162831"
+              href="https://wa.me/573123162831?text=Hola%20Tortas%20Y%20Snak's!%20Me%20gustar%C3%ADa%20recibir%20el%20cat%C3%A1logo%20y%20precios%20para%20distribuci%C3%B3n"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-white text-rose-900 font-bold px-8 py-4 rounded-full text-lg hover:bg-rose-50 transition-colors border border-rose-200 shadow-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold px-8 py-4 rounded-full text-base border border-white/25 transition-all"
             >
-              📱 Pedir por WhatsApp
+              📱 Contactar por WhatsApp
             </a>
           </div>
 
-          {/* Stats */}
-          <div className="mt-16 grid grid-cols-3 gap-6 max-w-sm mx-auto">
-            {[
-              { value: "500+", label: "Pedidos" },
-              { value: "2010", label: "Desde" },
-              { value: "4.9 ⭐", label: "Calificación" },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="text-2xl font-extrabold gradient-text">{stat.value}</div>
-                <div className="text-xs text-gray-500 mt-1">{stat.label}</div>
-              </div>
-            ))}
+          {/* Stats Bar */}
+          <div className="mt-16 grid grid-cols-3 gap-4 max-w-lg mx-auto bg-black/25 backdrop-blur-md border border-white/10 rounded-2xl p-4">
+            <div className="text-center">
+              <div className="text-2xl sm:text-3xl font-black text-amber-300">+14 Años</div>
+              <div className="text-[11px] text-red-200/80 uppercase font-semibold">Desde 2010</div>
+            </div>
+            <div className="text-center border-x border-white/10">
+              <div className="text-2xl sm:text-3xl font-black text-white">4 Líneas</div>
+              <div className="text-[11px] text-red-200/80 uppercase font-semibold">De Producto</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl sm:text-3xl font-black text-amber-300">100%</div>
+              <div className="text-[11px] text-red-200/80 uppercase font-semibold">Garantía Fresca</div>
+            </div>
           </div>
-        </div>
-
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-rose-500 animate-bounce">
-          <span className="text-xs font-medium">Explora</span>
-          <div className="w-0.5 h-8 bg-gradient-to-b from-pink-400 to-transparent" />
         </div>
       </section>
 
-      {/* ── FEATURES ── */}
-      <section className="py-16 px-4 bg-white">
-        <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8 text-center">
-          {[
-            { icon: <Heart className="text-rose-700" size={32} />, title: "Hecho con amor", desc: "Cada producto es elaborado con ingredientes frescos y recetas artesanales desde 2010." },
-            { icon: <Star className="text-amber-600" size={32} fill="#b45309" />, title: "Calidad garantizada", desc: "Usamos materias primas de primera para ofrecerte siempre el mejor sabor." },
-            { icon: <Truck className="text-violet-600" size={32} />, title: "Distribución tienda a tienda", desc: "Llevamos nuestros productos directamente a tu tienda. Cobertura en toda la ciudad." },
-          ].map((f) => (
-            <div
-              key={f.title}
-              className="p-8 rounded-3xl border border-rose-100 hover:border-rose-200 hover:shadow-lg hover:shadow-pink-50 transition-all"
+      {/* ── LÍNEAS DE PRODUCTO (VARIACIONES DE BARRA Y CATÁLOGO) ── */}
+      <section className="py-20 px-4 max-w-7xl mx-auto">
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <span className="text-red-800 font-extrabold text-xs uppercase tracking-widest">
+            Nuestra Oferta Comercial
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-black text-gray-950 mt-2">
+            Variantes para Cada Necesidad
+          </h2>
+          <p className="text-gray-600 text-sm mt-3 leading-relaxed">
+            Diseñamos soluciones tanto para el consumo familiar como para el tendero que busca alta rotación y rentabilidad en su estante.
+          </p>
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {lineasProducto.map((linea) => (
+            <Link
+              key={linea.id}
+              href={linea.href}
+              className="group relative bg-white rounded-3xl p-6 border border-red-100 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between overflow-hidden hover:-translate-y-1"
             >
-              <div className="flex justify-center mb-4">{f.icon}</div>
-              <h3 className="font-bold text-lg text-rose-950 mb-2">{f.title}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{f.desc}</p>
-            </div>
+              <div className={`absolute top-0 left-0 right-0 h-2 bg-gradient-to-r ${linea.color}`} />
+              <div>
+                <span className="text-4xl mb-4 block group-hover:scale-110 transition-transform">
+                  {linea.emoji}
+                </span>
+                <h3 className="text-lg font-black text-gray-900 group-hover:text-red-800 transition-colors mb-2">
+                  {linea.titulo}
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  {linea.desc}
+                </p>
+              </div>
+
+              <div className="mt-6 flex items-center gap-1 text-xs font-bold text-red-800 group-hover:text-red-950">
+                <span>Ver productos</span>
+                <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+              </div>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* ── DESTACADOS ── */}
-      <section className="py-16 px-4 bg-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <span className="text-rose-700 font-semibold text-sm uppercase tracking-wider">Distribución tienda a tienda</span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-rose-950 mt-2">
-              Productos Destacados ✨
-            </h2>
+      {/* ── PRODUCTOS DESTACADOS ── */}
+      <section className="py-16 px-4 bg-white/70 border-t border-b border-red-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <div>
+              <span className="text-red-800 font-extrabold text-xs uppercase tracking-wider">
+                Recomendados TyS
+              </span>
+              <h2 className="text-3xl font-black text-gray-950 mt-1">
+                Productos Estrella de la Semana
+              </h2>
+            </div>
+            <Link
+              href="/catalogo"
+              className="inline-flex items-center gap-2 text-sm font-bold text-red-800 hover:text-red-950 hover:underline"
+            >
+              Ver todo el catálogo en detalle <ArrowRight size={16} />
+            </Link>
           </div>
+
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {DESTACADOS.map((producto) => (
               <ProductCard key={producto.id} producto={producto} />
             ))}
           </div>
+        </div>
+      </section>
 
-          <div className="text-center mt-10">
-            <Link
-              href="/catalogo"
-              className="inline-flex items-center gap-2 text-rose-800 font-bold hover:text-rose-900 transition-colors group"
-            >
-              Ver todo el catálogo
-              <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </Link>
+      {/* ── PILARES DE NEGOCIO (DISTRIBUCIÓN DESDE 2010) ── */}
+      <section className="py-20 px-4 max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-8 text-center">
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm hover:border-red-300 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-5 text-2xl font-bold">
+              🚚
+            </div>
+            <h3 className="font-black text-lg text-gray-950 mb-2">Entrega Tienda a Tienda</h3>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Rutas periódicas directas a tu local comercial. No tienes que desplazarte a plazas mayoristas.
+            </p>
+          </div>
+
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm hover:border-red-300 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-5 text-2xl font-bold">
+              🥩
+            </div>
+            <h3 className="font-black text-lg text-gray-950 mb-2">Línea Cárnica & Repostería</h3>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Un solo proveedor para los productos de mayor rotación: embutidos de calidad y panadería/pastelería fresca.
+            </p>
+          </div>
+
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm hover:border-red-300 transition-colors">
+            <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-5 text-2xl font-bold">
+              ⭐
+            </div>
+            <h3 className="font-black text-lg text-gray-950 mb-2">Respaldo desde 2010</h3>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              Más de una década de seriedad y cumplimiento con nuestros clientes y tenderos aliados.
+            </p>
           </div>
         </div>
       </section>
-
-      {/* ── CTA FINAL ── */}
-      <section className="py-20 px-4">
-        <div className="max-w-3xl mx-auto text-center bg-gradient-to-r from-rose-800 to-amber-700 rounded-3xl p-12 text-white shadow-xl shadow-rose-300/30">
-          <h2 className="text-3xl md:text-4xl font-extrabold mb-4">
-            ¿Tienes una tienda? 🏪
-          </h2>
-          <p className="text-white/90 mb-8 text-lg">
-            Llevamos nuestros productos directamente a tu negocio. Distribución tienda a tienda con años de experiencia desde 2010.
-          </p>
-          <a
-            href="https://wa.me/573123162831?text=Hola!%20Quiero%20hacer%20un%20pedido%20personalizado"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-white text-rose-800 font-bold px-8 py-4 rounded-full text-lg hover:bg-rose-50 transition-colors shadow-md"
-          >
-            📱 Cotizar ahora
-          </a>
-        </div>
-      </section>
-
-      {/* ── FOOTER ── */}
-      <footer className="bg-rose-950 text-pink-200 py-10 px-4 text-center">
-        <div className="text-2xl mb-2">🍰</div>
-        <p className="font-bold text-white text-lg mb-1">Tortas Y Snak&apos;s</p>
-        <p className="text-sm mb-4">Distribución tienda a tienda · Desde 2010</p>
-        <div className="flex justify-center gap-6 text-sm">
-          <Link href="/catalogo" className="hover:text-white transition-colors">Catálogo</Link>
-          <Link href="/admin" className="hover:text-white transition-colors">Admin</Link>
-          <a href="https://wa.me/573123162831" className="hover:text-white transition-colors">WhatsApp</a>
-        </div>
-        <p className="mt-6 text-xs text-rose-500">© 2024 Tortas Y Snak&apos;s. Todos los derechos reservados.</p>
-      </footer>
     </div>
   );
 }

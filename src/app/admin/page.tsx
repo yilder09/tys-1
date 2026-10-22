@@ -50,28 +50,30 @@ export default function AdminPage() {
 
   if (!autenticado) {
     return (
-      <div className="min-h-screen pt-20 flex items-center justify-center bg-gradient-to-br from-rose-50 to-yellow-50">
-        <div className="bg-white rounded-3xl shadow-xl p-10 w-full max-w-sm text-center border border-rose-100">
-          <div className="text-5xl mb-4">🔐</div>
-          <h1 className="text-2xl font-extrabold text-rose-950 mb-2">Panel Admin</h1>
-          <p className="text-gray-500 text-sm mb-6">Ingresa tu contraseña para continuar</p>
+      <div className="min-h-screen pt-20 flex items-center justify-center bg-gradient-to-br from-red-950 via-red-900 to-red-800 px-4">
+        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-sm text-center border border-red-200">
+          <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-900 flex items-center justify-center mx-auto mb-4 text-2xl font-black">
+            TyS
+          </div>
+          <h1 className="text-2xl font-black text-gray-950 mb-1">Panel Admin TyS</h1>
+          <p className="text-gray-500 text-xs mb-6">Ingresa tu contraseña para administrar catálogo</p>
           <div className="relative mb-3">
-            <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-rose-500" />
+            <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-700" />
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogin()}
               placeholder="Contraseña"
-              className="w-full pl-9 pr-4 py-3 rounded-2xl border border-rose-200 focus:outline-none focus:border-rose-400 text-sm"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-red-200 focus:outline-none focus:border-red-700 text-sm"
             />
           </div>
-          {errorAuth && <p className="text-red-500 text-xs mb-3">Contraseña incorrecta 😅</p>}
+          {errorAuth && <p className="text-red-600 font-bold text-xs mb-3">Contraseña incorrecta</p>}
           <button
             onClick={handleLogin}
-            className="w-full bg-gradient-to-r from-rose-800 to-amber-700 text-white font-bold py-3 rounded-2xl hover:opacity-90 transition-opacity"
+            className="w-full bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white font-bold py-2.5 rounded-2xl hover:opacity-90 transition-opacity shadow-md text-sm"
           >
-            Entrar
+            Ingresar al Panel
           </button>
           <p className="mt-4 text-xs text-gray-400">Contraseña de acceso: tortasysnaks2024</p>
         </div>
