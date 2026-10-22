@@ -1,144 +1,205 @@
-import { Truck, Heart, Star, MapPin, Clock, Users, ShieldCheck, ArrowRight } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+import { Truck, Heart, Star, ShieldCheck, MapPin, Phone, Award, Users } from "lucide-react";
 
 export default function NosotrosPage() {
   return (
-    <div className="min-h-screen pt-20">
-      {/* ── HERO ROJO IMPONENTE ── */}
+    <div className="min-h-screen pt-20 bg-[#faf7f5]">
+      {/* ── HERO ── */}
       <section className="relative bg-gradient-to-br from-red-950 via-red-900 to-red-800 py-20 px-4 text-white text-center overflow-hidden shadow-lg">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]" />
         
-        <div className="relative max-w-3xl mx-auto">
-          <span className="inline-block bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wider mb-6">
-            🏪 Distribución Tienda a Tienda desde 2010
-          </span>
+        <div className="relative max-w-4xl mx-auto">
+          <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 rounded-full px-5 py-2 text-xs font-bold uppercase tracking-wider mb-6">
+            <Award size={14} className="text-amber-400" />
+            Distribución Tienda a Tienda desde 2010
+          </div>
           <h1 className="text-4xl md:text-6xl font-black mb-4 leading-tight tracking-tight">
-            Nuestra Historia & Compromiso
+            Sobre Nosotros
           </h1>
-          <p className="text-red-100/90 text-base md:text-lg leading-relaxed max-w-2xl mx-auto">
-            Somos <strong>Tortas Y Snak&apos;s (TyS)</strong>. Desde hace más de 14 años abastecemos el comercio local con tortas artesanales, productos cárnicos de primera calidad y variedad en paquetes individuales.
+          <p className="text-red-100/90 text-base md:text-xl leading-relaxed max-w-2xl mx-auto font-medium">
+            Conoce la historia, el equipo y la logística detrás de <strong>Tortas y Snak&apos;s</strong>.
           </p>
         </div>
       </section>
 
-      {/* ── QUIÉNES SOMOS ── */}
-      <section className="py-20 px-4 max-w-5xl mx-auto text-center">
-        <span className="text-red-800 font-extrabold text-xs uppercase tracking-widest">
-          Trayectoria Comprobada
-        </span>
-        <h2 className="text-3xl sm:text-4xl font-black text-gray-950 mt-2 mb-6">
-          Más de 14 Años Impulsando el Comercio Local 🥩🎂
-        </h2>
-        <p className="text-gray-700 leading-relaxed text-base sm:text-lg mb-6 max-w-3xl mx-auto">
-          En el año <strong>2010</strong> nació el compromiso de conectar a los tenderos y distribuidores con productos frescos, de alto rendimiento y con el auténtico toque casero tradicional.
-        </p>
-        <p className="text-gray-600 leading-relaxed text-sm sm:text-base max-w-3xl mx-auto">
-          Hoy combinamos dos grandes líneas de alta demanda: la <strong>repostería y panadería fresca</strong> (tortas, ponqués individuales, galletas) y la <strong>línea de productos cárnicos seleccionados</strong> (salchichón cervecero, jamón artesanal, chorizos), garantizando un suministro confiable, puntual y sin sobrecostos de intermediarios.
-        </p>
-      </section>
-
-      {/* ── NUESTROS PILARES ── */}
-      <section className="py-16 px-4 bg-white border-t border-b border-red-50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <span className="text-red-800 font-extrabold text-xs uppercase tracking-wider">
-              Lo que nos hace diferentes
-            </span>
-            <h2 className="text-3xl font-black text-gray-950 mt-1">Por qué eligen TyS</h2>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              {
-                icon: <Truck size={28} className="text-red-800" />,
-                title: "Entrega Directa",
-                desc: "Rutas periódicas tienda a tienda para que tu negocio nunca se quede sin stock.",
-              },
-              {
-                icon: <ShieldCheck size={28} className="text-red-800" />,
-                title: "Calidad & Frescura",
-                desc: "Ingredientes seleccionados y empaques individuales que garantizan frescura duradera.",
-              },
-              {
-                icon: <Star size={28} className="text-amber-600" fill="#d97706" />,
-                title: "Margen para el Tendero",
-                desc: "Precios competitivos que aseguran rentabilidad y rápida rotación en tu mostrador.",
-              },
-              {
-                icon: <Heart size={28} className="text-red-700" />,
-                title: "Atención Cercana",
-                desc: "Trato directo y personalizado con cada cliente y tendero desde hace más de una década.",
-              },
-            ].map((v) => (
-              <div
-                key={v.title}
-                className="bg-white p-7 rounded-3xl border border-red-100 hover:border-red-300 hover:shadow-lg transition-all text-center"
-              >
-                <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
-                  {v.icon}
-                </div>
-                <h3 className="font-black text-base text-gray-950 mb-2">{v.title}</h3>
-                <p className="text-xs text-gray-600 leading-relaxed">{v.desc}</p>
+      {/* ── FUNDADOR & HISTORIA ── */}
+      <section className="py-20 px-4 max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-12 gap-10 items-center">
+          <div className="md:col-span-5 flex justify-center">
+            <div className="relative w-full max-w-sm aspect-square bg-white rounded-3xl p-6 shadow-xl border border-red-100 flex flex-col items-center justify-center text-center">
+              <div className="relative w-44 h-24 mb-4">
+                <Image
+                  src="/logo-tys.png"
+                  alt="Tortas y Snak's - Andrés Suárez"
+                  fill
+                  className="object-contain"
+                />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── CÓMO AFILIAR TU TIENDA ── */}
-      <section className="py-20 px-4 max-w-5xl mx-auto">
-        <div className="text-center mb-14">
-          <span className="text-red-800 font-extrabold text-xs uppercase tracking-wider">
-            Proceso de Distribución
-          </span>
-          <h2 className="text-3xl font-black text-gray-950 mt-1">
-            ¿Cómo ser parte de nuestra ruta? 🚚
-          </h2>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8 text-center">
-          {[
-            {
-              num: "1",
-              title: "Escríbenos por WhatsApp",
-              desc: "Indícanos la ubicación de tu negocio y los productos que te gustaría recibir.",
-            },
-            {
-              num: "2",
-              title: "Coordinamos tu Ruta",
-              desc: "Te asignamos un día de despacho semanal o quincenal con precios mayoristas.",
-            },
-            {
-              num: "3",
-              title: "Recibes en tu Local",
-              desc: "Llevamos el pedido fresco directamente a tu establecimiento comercial.",
-            },
-          ].map((step) => (
-            <div key={step.num} className="p-6 rounded-3xl bg-white border border-red-100">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-r from-red-950 to-red-800 text-white font-black text-lg flex items-center justify-center mx-auto mb-4 shadow-md">
-                {step.num}
-              </div>
-              <h3 className="font-bold text-gray-900 text-base mb-2">{step.title}</h3>
-              <p className="text-xs text-gray-600 leading-relaxed">{step.desc}</p>
+              <div className="w-12 h-1 bg-red-800 rounded-full mb-4" />
+              <h3 className="text-xl font-black text-gray-950">Andrés Suárez</h3>
+              <p className="text-red-800 font-bold text-xs uppercase tracking-wider mb-2">Fundador & Director General</p>
+              <p className="text-xs text-gray-500 leading-relaxed max-w-xs">
+                Liderando la visión de abastecimiento confiable, cercanía con el tendero y calidad de producto desde 2010.
+              </p>
             </div>
-          ))}
+          </div>
+
+          <div className="md:col-span-7">
+            <span className="text-red-800 font-extrabold text-xs uppercase tracking-widest">
+              Nuestra Trayectoria
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-950 mt-2 mb-6">
+              Más de 14 Años Creciendo Junto al Tendero Local
+            </h2>
+            <p className="text-gray-700 leading-relaxed text-sm sm:text-base mb-4">
+              En el año <strong>2010</strong>, de la mano de su fundador <strong>Andrés Suárez</strong>, nació <strong>Tortas y Snak&apos;s</strong> con un propósito claro: eliminar las barreras de intermediación y llevar productos de repostería artesanal y alimentos de alta demanda directamente hasta las puertas de las tiendas de barrio y minimercados.
+            </p>
+            <p className="text-gray-600 leading-relaxed text-sm mb-6">
+              A lo largo de más de una década, consolidamos dos fortalezas comerciales indispensables para el tendero: la <strong>línea de productos cárnicos seleccionados</strong> (salchichón cervecero, jamón artesanal, chorizos) y la <strong>línea de tortas y paquetes individuales de repostería</strong>, garantizando siempre frescura, excelente margen de ganancia y entregas periódicas confiables.
+            </p>
+
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-red-100">
+              <div>
+                <div className="text-2xl font-black text-red-900">+14 Años</div>
+                <div className="text-xs text-gray-500 font-medium">De experiencia en el sector</div>
+              </div>
+              <div>
+                <div className="text-2xl font-black text-red-900">100% Directo</div>
+                <div className="text-xs text-gray-500 font-medium">Entrega directa al mostrador</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── NUESTRA FLOTA DE DISTRIBUCIÓN (IMÁGENES REALES) ── */}
+      <section className="py-20 px-4 bg-white border-t border-b border-red-50">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="text-red-800 font-extrabold text-xs uppercase tracking-widest">
+              Logística Propia
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-gray-950 mt-2">
+              Nuestra Flota de Distribución Tienda a Tienda 🚚🏍️
+            </h2>
+            <p className="text-gray-600 text-sm mt-3 leading-relaxed">
+              Contamos con vehículos propios debidamente identificados para garantizar que cada pedido llegue en óptimas condiciones de frescura y puntualidad.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* Camioneta de Reparto */}
+            <div className="bg-[#faf7f5] rounded-3xl overflow-hidden border border-red-100 shadow-md group hover:shadow-xl transition-all">
+              <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-gray-100">
+                <Image
+                  src="/flota-camioneta.jpg"
+                  alt="Camioneta de reparto Tortas y Snak's - Andrés Suárez"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-4 left-4">
+                  <span className="bg-red-900/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+                    🚐 Unidad de Gran Volumen
+                  </span>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-xl font-black text-gray-950 mb-2">
+                  Camioneta de Ruta Mayorista
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                  Diseñada para el abastecimiento de rutas principales, transporte protegido de productos cárnicos, barras de salchichón, cajas de paquetes individuales y tortas de gran tamaño.
+                </p>
+                <div className="flex items-center gap-2 text-xs font-bold text-red-800">
+                  <Truck size={16} />
+                  <span>Rutas periódicas semanales a comercios</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Motocicleta de Despacho */}
+            <div className="bg-[#faf7f5] rounded-3xl overflow-hidden border border-red-100 shadow-md group hover:shadow-xl transition-all">
+              <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-gray-100">
+                <Image
+                  src="/flota-moto.jpg"
+                  alt="Motocicleta de despacho rápido Tortas y Snak's - Andrés Suárez"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute top-4 left-4">
+                  <span className="bg-red-900/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md">
+                    🏍️ Unidad de Despacho Ágil
+                  </span>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-xl font-black text-gray-950 mb-2">
+                  Motocicleta de Entrega Rápida
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed mb-4">
+                  Nuestra unidad ágil para reposición inmediata de mercancía, visitas comerciales para toma de pedidos y entregas exprés para pedidos particulares y de última hora.
+                </p>
+                <div className="flex items-center gap-2 text-xs font-bold text-red-800">
+                  <Truck size={16} />
+                  <span>Cobertura rápida y asistencia a tiendas aliadas</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── COMPROMISO CON EL CLIENTE ── */}
+      <section className="py-20 px-4 max-w-5xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-6 text-center">
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
+              🥩
+            </div>
+            <h4 className="font-bold text-base text-gray-900 mb-2">Calidad de Origen</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Seleccionamos materias primas de confianza para que tus clientes siempre vuelvan por más.
+            </p>
+          </div>
+
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
+              🤝
+            </div>
+            <h4 className="font-bold text-base text-gray-900 mb-2">Respaldo Directo</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Atención directa y personalizada con Andrés Suárez y su equipo comercial.
+            </p>
+          </div>
+
+          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
+              📦
+            </div>
+            <h4 className="font-bold text-base text-gray-900 mb-2">Entregas Puntuales</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">
+              Compromiso de entrega en los días pactados para que tu mostrador no sufra desabastecimiento.
+            </p>
+          </div>
         </div>
 
-        {/* CTA Banner */}
-        <div className="mt-16 bg-gradient-to-r from-red-950 to-red-900 text-white p-8 md:p-12 rounded-3xl text-center shadow-xl">
+        {/* Banner de Contacto */}
+        <div className="mt-16 bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white p-8 sm:p-12 rounded-3xl text-center shadow-xl">
           <h3 className="text-2xl sm:text-3xl font-black mb-3">
-            ¿Listo para llevar los productos TyS a tu negocio?
+            ¿Quieres ser parte de nuestras rutas de distribución?
           </h3>
-          <p className="text-red-100 text-sm max-w-xl mx-auto mb-6">
-            Escríbenos directamente y recibe nuestra lista de precios para distribuidores y catálogo completo.
+          <p className="text-red-100 text-xs sm:text-sm max-w-xl mx-auto mb-6">
+            Escríbenos directamente para registrar tu tienda o coordinar un pedido para tu evento.
           </p>
           <a
-            href="https://wa.me/573123162831?text=Hola%20Tortas%20Y%20Snak's!%20Deseo%20informaci%C3%B3n%20para%20vender%20sus%20productos%20en%20mi%20tienda"
+            href="https://wa.me/573123162831?text=Hola%20Andr%C3%A9s%20Su%C3%A1rez%20y%20Tortas%20y%20Snak's!%20Deseo%20informaci%C3%B3n%20para%20vender%20sus%20productos%20en%20mi%20tienda"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 text-red-950 font-black px-8 py-3.5 rounded-full text-sm hover:from-amber-300 hover:to-amber-400 transition-all shadow-lg"
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 text-red-950 font-black px-8 py-3.5 rounded-full text-xs sm:text-sm hover:from-amber-300 hover:to-amber-400 transition-all shadow-lg"
           >
-            Hablar con un Asesor Comercial 📱
+            <span>Hablar con Andrés Suárez por WhatsApp</span>
+            <Phone size={16} />
           </a>
         </div>
       </section>

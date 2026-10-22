@@ -55,7 +55,7 @@ export default function Home() {
           {/* Badge de trayectoria */}
           <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-5 py-2 text-xs font-bold uppercase tracking-widest text-amber-300 mb-8 shadow-inner">
             <Flame size={14} className="text-amber-400" />
-            Tortas Y Snak&apos;s • Distribución Tienda a Tienda desde 2010
+            Tortas y Snak&apos;s • Andrés Suárez • Distribución Tienda a Tienda desde 2010
           </div>
 
           <h1 className="text-5xl sm:text-6xl md:text-7xl font-black mb-6 leading-tight tracking-tight text-white drop-shadow-md">
