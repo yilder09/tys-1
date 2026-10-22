@@ -3,7 +3,7 @@ import { useState } from "react";
 import { PRODUCTOS_EJEMPLO, CATEGORIAS, formatPrecio } from "@/lib/data";
 import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Lock } from "lucide-react";
 
-const ADMIN_PASSWORD = "dulceencanto2024";
+const ADMIN_PASSWORD = "tortasysnaks2024";
 
 interface Producto {
   id: string;
@@ -73,7 +73,7 @@ export default function AdminPage() {
           >
             Entrar
           </button>
-          <p className="mt-4 text-xs text-gray-400">Contraseña demo: dulceencanto2024</p>
+          <p className="mt-4 text-xs text-gray-400">Contraseña de acceso: tortasysnaks2024</p>
         </div>
       </div>
     );
