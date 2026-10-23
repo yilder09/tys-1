@@ -32,8 +32,8 @@ function CatalogoContent() {
   }, [search, categoriaActiva]);
 
   return (
-    <div className="min-h-screen pt-20 bg-[#faf7f5]">
-      {/* ── HEADER ROJO IMPONENTE ── */}
+    <div className="min-h-screen pt-20 bg-[#fbf5f2]">
+      {/* ── HEADER ROJO IMPONENTE CON TRANSICIÓN SUAVE ── */}
       <div className="relative bg-gradient-to-br from-red-950 via-red-900 to-red-800 py-16 px-4 text-center text-white overflow-hidden shadow-lg">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
         
@@ -42,12 +42,15 @@ function CatalogoContent() {
             Tortas y Snak&apos;s • Andrés Suárez
           </span>
           <h1 className="text-4xl md:text-5xl font-black mb-3 tracking-tight">
-            Catálogo Oficial de Productos 🥩🎂
+            Catálogo Oficial de Repostería 🎂
           </h1>
           <p className="text-red-100/90 text-sm md:text-base max-w-xl mx-auto leading-relaxed">
-            Explora todas nuestras variedades artesanales disponibles para distribución tienda a tienda y pedidos particulares.
+            Explora todas nuestras variedades artesanales de tortas, ponqués en empaque individual y delicias listas para distribución y eventos.
           </p>
         </div>
+
+        {/* Degradado suave al pie del banner */}
+        <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-[#fbf5f2] to-transparent pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-10">
@@ -59,13 +62,13 @@ function CatalogoContent() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar producto, sabor o presentación..."
-              className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-red-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700 transition-all text-sm shadow-sm"
+              placeholder="Buscar torta, ponqué, sabor o presentación..."
+              className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-red-200/80 bg-[#fffdfc] focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700 transition-all text-sm shadow-xs"
             />
           </div>
         </div>
 
-        {/* Pestañas de categorías */}
+        {/* Pestañas de categorías (Tortas, Paquete Individual, Dulces) */}
         <div className="flex gap-2.5 overflow-x-auto pb-3 mb-8 scrollbar-hide justify-start md:justify-center">
           {CATEGORIAS.map((cat) => (
             <button
@@ -73,8 +76,8 @@ function CatalogoContent() {
               onClick={() => setCategoriaActiva(cat.id)}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 categoriaActiva === cat.id
-                  ? "bg-gradient-to-r from-red-950 to-red-800 text-white shadow-md shadow-red-950/25 scale-[1.03]"
-                  : "bg-white text-gray-700 border border-red-100 hover:border-red-300 hover:text-red-900 shadow-sm"
+                  ? "bg-gradient-to-r from-red-950 to-red-800 text-white shadow-md shadow-red-950/20 scale-[1.03]"
+                  : "bg-[#fffdfc] text-gray-700 border border-red-100 hover:border-red-300 hover:text-red-900 shadow-xs"
               }`}
             >
               <span className="text-sm">{cat.emoji}</span>
@@ -84,7 +87,7 @@ function CatalogoContent() {
         </div>
 
         {/* Resumen de resultados */}
-        <div className="flex items-center justify-between mb-6 border-b border-red-100 pb-3">
+        <div className="flex items-center justify-between mb-6 border-b border-red-100/60 pb-3">
           <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
             Mostrando {productosFiltrados.length} {productosFiltrados.length === 1 ? "producto" : "productos"}
           </p>
@@ -106,7 +109,7 @@ function CatalogoContent() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-3xl border border-red-100 p-8 shadow-sm max-w-md mx-auto">
+          <div className="text-center py-20 bg-[#fffdfc] rounded-3xl border border-red-100 p-8 shadow-xs max-w-md mx-auto">
             <span className="text-5xl mb-4 block">🔍</span>
             <h3 className="text-lg font-bold text-gray-900 mb-2">
               No encontramos productos
@@ -119,7 +122,7 @@ function CatalogoContent() {
                 setSearch("");
                 setCategoriaActiva("todos");
               }}
-              className="bg-red-800 text-white text-xs font-bold px-6 py-2.5 rounded-full hover:bg-red-900 transition-colors shadow-md"
+              className="bg-red-800 text-white text-xs font-bold px-6 py-2.5 rounded-full hover:bg-red-900 transition-colors shadow-md cursor-pointer"
             >
               Ver todos los productos
             </button>
@@ -133,7 +136,7 @@ function CatalogoContent() {
 export default function CatalogoPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen pt-32 text-center text-red-900 font-bold">
+      <div className="min-h-screen pt-32 text-center text-red-900 font-bold bg-[#fbf5f2]">
         Cargando catálogo TyS...
       </div>
     }>

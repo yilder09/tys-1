@@ -4,8 +4,8 @@ import { Truck, Heart, Star, ShieldCheck, MapPin, Phone, Award, Users } from "lu
 
 export default function NosotrosPage() {
   return (
-    <div className="min-h-screen pt-20 bg-[#faf7f5]">
-      {/* ── HERO ── */}
+    <div className="min-h-screen pt-20 bg-[#fbf5f2]">
+      {/* ── HERO CON TRANSICIÓN SUAVE ── */}
       <section className="relative bg-gradient-to-br from-red-950 via-red-900 to-red-800 py-20 px-4 text-white text-center overflow-hidden shadow-lg">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]" />
         
@@ -21,13 +21,16 @@ export default function NosotrosPage() {
             Conoce la historia, el equipo y la logística detrás de <strong>Tortas y Snak&apos;s</strong>.
           </p>
         </div>
+
+        {/* Degradado suave para fundir con el fondo cálido */}
+        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#fbf5f2] to-transparent pointer-events-none" />
       </section>
 
       {/* ── FUNDADOR & HISTORIA ── */}
       <section className="py-20 px-4 max-w-6xl mx-auto">
         <div className="grid md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm aspect-square bg-white rounded-3xl p-6 shadow-xl border border-red-100 flex flex-col items-center justify-center text-center">
+            <div className="relative w-full max-w-sm aspect-square bg-[#fffdfc] rounded-3xl p-6 shadow-xl border border-red-100/80 flex flex-col items-center justify-center text-center">
               <div className="relative w-44 h-24 mb-4">
                 <Image
                   src="/logo-tys.png"
@@ -40,7 +43,7 @@ export default function NosotrosPage() {
               <h3 className="text-xl font-black text-gray-950">Andrés Suárez</h3>
               <p className="text-red-800 font-bold text-xs uppercase tracking-wider mb-2">Fundador & Director General</p>
               <p className="text-xs text-gray-500 leading-relaxed max-w-xs">
-                Liderando la visión de abastecimiento confiable, cercanía con el tendero y calidad de producto desde 2010.
+                Liderando la visión de abastecimiento confiable, cercanía con el tendero y calidad de producto artesanal desde 2010.
               </p>
             </div>
           </div>
@@ -53,13 +56,13 @@ export default function NosotrosPage() {
               Más de 14 Años Creciendo Junto al Tendero Local
             </h2>
             <p className="text-gray-700 leading-relaxed text-sm sm:text-base mb-4">
-              En el año <strong>2010</strong>, de la mano de su fundador <strong>Andrés Suárez</strong>, nació <strong>Tortas y Snak&apos;s</strong> con un propósito claro: eliminar las barreras de intermediación y llevar productos de repostería artesanal y alimentos de alta demanda directamente hasta las puertas de las tiendas de barrio y minimercados.
+              En el año <strong>2010</strong>, de la mano de su fundador <strong>Andrés Suárez</strong>, nació <strong>Tortas y Snak&apos;s</strong> con un propósito claro: eliminar las barreras de intermediación y llevar productos de repostería artesanal y snacks de alta demanda directamente hasta las puertas de las tiendas de barrio y minimercados.
             </p>
             <p className="text-gray-600 leading-relaxed text-sm mb-6">
-              A lo largo de más de una década, consolidamos dos fortalezas comerciales indispensables para el tendero: la <strong>línea de productos cárnicos seleccionados</strong> (salchichón cervecero, jamón artesanal, chorizos) y la <strong>línea de tortas y paquetes individuales de repostería</strong>, garantizando siempre frescura, excelente margen de ganancia y entregas periódicas confiables.
+              A lo largo de más de una década, consolidamos una oferta comercial sólida y rentable: <strong>tortas completas artesanales</strong> para fechas especiales y una selecta línea de <strong>paquetes individuales sellados herméticamente</strong> (ponqués, galletas, brownies), garantizando siempre frescura, excelente margen de ganancia y entregas periódicas confiables.
             </p>
 
-            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-red-100">
+            <div className="grid grid-cols-2 gap-4 pt-4 border-t border-red-100/60">
               <div>
                 <div className="text-2xl font-black text-red-900">+14 Años</div>
                 <div className="text-xs text-gray-500 font-medium">De experiencia en el sector</div>
@@ -74,7 +77,7 @@ export default function NosotrosPage() {
       </section>
 
       {/* ── NUESTRA FLOTA DE DISTRIBUCIÓN (IMÁGENES REALES) ── */}
-      <section className="py-20 px-4 bg-white border-t border-b border-red-50">
+      <section className="py-20 px-4 bg-[#f8efeb]/60 border-t border-b border-red-100/60">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-red-800 font-extrabold text-xs uppercase tracking-widest">
@@ -90,7 +93,7 @@ export default function NosotrosPage() {
 
           <div className="grid md:grid-cols-2 gap-8">
             {/* Camioneta de Reparto */}
-            <div className="bg-[#faf7f5] rounded-3xl overflow-hidden border border-red-100 shadow-md group hover:shadow-xl transition-all">
+            <div className="bg-[#fffdfc] rounded-3xl overflow-hidden border border-red-100/80 shadow-xs group hover:shadow-xl transition-all">
               <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-gray-100">
                 <Image
                   src="/flota-camioneta.jpg"
@@ -109,7 +112,7 @@ export default function NosotrosPage() {
                   Camioneta de Ruta Mayorista
                 </h3>
                 <p className="text-xs text-gray-600 leading-relaxed mb-4">
-                  Diseñada para el abastecimiento de rutas principales, transporte protegido de productos cárnicos, barras de salchichón, cajas de paquetes individuales y tortas de gran tamaño.
+                  Acondicionada para el abastecimiento de rutas principales, transporte protegido de bandejas de paquetes individuales, tortas completas y surtido mayorista para comercios.
                 </p>
                 <div className="flex items-center gap-2 text-xs font-bold text-red-800">
                   <Truck size={16} />
@@ -119,7 +122,7 @@ export default function NosotrosPage() {
             </div>
 
             {/* Motocicleta de Despacho */}
-            <div className="bg-[#faf7f5] rounded-3xl overflow-hidden border border-red-100 shadow-md group hover:shadow-xl transition-all">
+            <div className="bg-[#fffdfc] rounded-3xl overflow-hidden border border-red-100/80 shadow-xs group hover:shadow-xl transition-all">
               <div className="relative h-72 sm:h-80 w-full overflow-hidden bg-gray-100">
                 <Image
                   src="/flota-moto.jpg"
@@ -153,17 +156,17 @@ export default function NosotrosPage() {
       {/* ── COMPROMISO CON EL CLIENTE ── */}
       <section className="py-20 px-4 max-w-5xl mx-auto">
         <div className="grid md:grid-cols-3 gap-6 text-center">
-          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+          <div className="p-8 rounded-3xl bg-[#fffdfc] border border-red-100/70 shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
-              🥩
+              🎂
             </div>
-            <h4 className="font-bold text-base text-gray-900 mb-2">Calidad de Origen</h4>
+            <h4 className="font-bold text-base text-gray-900 mb-2">Recetas Tradicionales</h4>
             <p className="text-xs text-gray-500 leading-relaxed">
-              Seleccionamos materias primas de confianza para que tus clientes siempre vuelvan por más.
+              Elaboramos cada producto con ingredientes de primera para que tus clientes siempre vuelvan por más.
             </p>
           </div>
 
-          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+          <div className="p-8 rounded-3xl bg-[#fffdfc] border border-red-100/70 shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
               🤝
             </div>
@@ -173,7 +176,7 @@ export default function NosotrosPage() {
             </p>
           </div>
 
-          <div className="p-8 rounded-3xl bg-white border border-red-100 shadow-sm">
+          <div className="p-8 rounded-3xl bg-[#fffdfc] border border-red-100/70 shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-800 flex items-center justify-center mx-auto mb-4 text-xl">
               📦
             </div>
@@ -190,7 +193,7 @@ export default function NosotrosPage() {
             ¿Quieres ser parte de nuestras rutas de distribución?
           </h3>
           <p className="text-red-100 text-xs sm:text-sm max-w-xl mx-auto mb-6">
-            Escríbenos directamente para registrar tu tienda o coordinar un pedido para tu evento.
+            Escríbenos directamente para registrar tu tienda o coordinar un pedido para tu evento o negocio.
           </p>
           <a
             href="https://wa.me/573123162831?text=Hola%20Andr%C3%A9s%20Su%C3%A1rez%20y%20Tortas%20y%20Snak's!%20Deseo%20informaci%C3%B3n%20para%20vender%20sus%20productos%20en%20mi%20tienda"

@@ -14,11 +14,11 @@ function waLink(texto: string) {
 }
 
 const SUGERENCIAS_INICIALES = [
-  "🥩 Precios de Cárnicos",
-  "🎂 Tortas para 15 personas",
+  "🎂 Tortas para eventos",
   "📦 Paquetes para mi tienda",
   "🚚 ¿Cómo funciona la ruta?",
-  "🍰 ¿Qué sabores tienen?",
+  "🍰 Sabores de tortas",
+  "💰 Precios por mayor",
 ];
 
 export default function ChatBot() {
@@ -27,7 +27,7 @@ export default function ChatBot() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "bot",
-      text: "¡Hola! 👋 Soy **Torti**, tu asesor comercial en **Tortas Y Snak's (TyS)**.\n\nLlevamos desde 2010 distribuyendo repostería artesanal y productos cárnicos tienda a tienda. ¿En qué te puedo asesorar hoy?",
+      text: "¡Hola! 👋 Soy **Torti**, tu asesor comercial en **Tortas y Snak's (TyS)**.\n\nLlevamos desde 2010 distribuyendo repostería artesanal y paquetes individuales tienda a tienda. ¿En qué te puedo asesorar hoy?",
     },
   ]);
   const [input, setInput] = useState("");

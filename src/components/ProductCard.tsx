@@ -12,21 +12,19 @@ export default function ProductCard({ producto }: ProductCardProps) {
     switch (cat) {
       case "tortas":
         return "🎂 Torta";
-      case "carnicos":
-        return "🥩 Cárnico";
       case "individual":
         return "📦 Paquete Individual";
       case "dulces":
         return "🍬 Dulce / Snack";
       default:
-        return "🍽️ Producto";
+        return "🍰 Repostería";
     }
   };
 
   return (
-    <div className="product-card bg-white rounded-3xl overflow-hidden shadow-sm border border-red-100/90 flex flex-col group">
+    <div className="product-card bg-[#fffdfc] rounded-3xl overflow-hidden shadow-xs border border-red-100/70 flex flex-col group hover:border-red-200 transition-all">
       {/* Imagen */}
-      <div className="relative h-52 w-full overflow-hidden bg-red-50">
+      <div className="relative h-52 w-full overflow-hidden bg-red-50/50">
         <Image
           src={producto.imagen}
           alt={producto.nombre}
@@ -52,7 +50,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
 
         {/* Categoría badge */}
         <div className="absolute top-3 right-3">
-          <span className="bg-white/90 backdrop-blur-md text-red-950 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+          <span className="bg-[#fffdfc]/95 backdrop-blur-md text-red-950 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs border border-red-100/60">
             {getCategoryLabel(producto.categoria)}
           </span>
         </div>
@@ -68,7 +66,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
         </p>
 
         {/* Presentación / Info */}
-        <div className="flex items-center justify-between py-2 border-t border-b border-red-50 mb-4 text-[11px] text-gray-500 font-medium">
+        <div className="flex items-center justify-between py-2 border-t border-b border-red-100/40 mb-4 text-[11px] text-gray-500 font-medium">
           <span className="flex items-center gap-1 text-red-900 font-semibold">
             <PackageCheck size={13} className="text-red-700" />
             {producto.porciones}
@@ -85,11 +83,11 @@ export default function ProductCard({ producto }: ProductCardProps) {
             <button
               onClick={() => {
                 const msg = encodeURIComponent(
-                  `Hola Tortas Y Snak's! 👋 Me interesa pedir información / cotización del producto: *${producto.nombre}* (${producto.porciones} - Línea ${producto.categoria}). ¿Tienen disponibilidad para entrega?`
+                  `Hola Tortas y Snak's! 👋 Me interesa pedir información / cotización del producto: *${producto.nombre}* (${producto.porciones} - Línea ${producto.categoria}). ¿Tienen disponibilidad para entrega?`
                 );
                 window.open(`https://wa.me/573123162831?text=${msg}`, "_blank");
               }}
-              className="w-full bg-gradient-to-r from-red-900 via-red-800 to-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl hover:opacity-95 transition-all shadow-md shadow-red-950/20 flex items-center justify-center gap-2 group-hover:shadow-lg"
+              className="w-full bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl hover:opacity-95 transition-all shadow-sm shadow-red-950/15 flex items-center justify-center gap-2 group-hover:shadow-md cursor-pointer"
             >
               <span>📱 Cotizar por WhatsApp</span>
             </button>

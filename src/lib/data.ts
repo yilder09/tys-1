@@ -4,7 +4,7 @@ export interface Producto {
   nombre: string;
   descripcion: string;
   precio: number;
-  categoria: "tortas" | "carnicos" | "individual" | "dulces";
+  categoria: "tortas" | "individual" | "dulces";
   imagen: string;
   disponible: boolean;
   destacado: boolean;
@@ -12,7 +12,7 @@ export interface Producto {
 }
 
 export const PRODUCTOS_EJEMPLO: Producto[] = [
-  // ── TORTAS ──
+  // ── TORTAS & PASTELES ──
   {
     id: "t1",
     nombre: "Torta de Chocolate Belga",
@@ -54,57 +54,33 @@ export const PRODUCTOS_EJEMPLO: Producto[] = [
     categoria: "tortas",
     imagen: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80",
     disponible: true,
+    destacado: true,
+    porciones: "10-12 porciones",
+  },
+  {
+    id: "t5",
+    nombre: "Cheesecake de Frutos Rojos",
+    descripcion: "Cremoso cheesecake horneado sobre base crujiente de galleta dorada y coulis artesanal de frutos del bosque.",
+    precio: 82000,
+    categoria: "tortas",
+    imagen: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=600&q=80",
+    disponible: true,
+    destacado: false,
+    porciones: "10-12 porciones",
+  },
+  {
+    id: "t6",
+    nombre: "Torta de Zanahoria & Nuez",
+    descripcion: "Bizcocho aromático especiado con canela y nueces crujientes, cubierto de frosting sedoso de queso crema.",
+    precio: 75000,
+    categoria: "tortas",
+    imagen: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600&q=80",
+    disponible: true,
     destacado: false,
     porciones: "10-12 porciones",
   },
 
-  // ── PRODUCTOS CÁRNICOS ──
-  {
-    id: "c1",
-    nombre: "Salchichón Cervecero Especial TyS",
-    descripcion: "Elaborado con cortes selectos de cerdo y res con condimentos tradicionales. Ideal para venta fraccionada en tiendas.",
-    precio: 36000,
-    categoria: "carnicos",
-    imagen: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&q=80",
-    disponible: true,
-    destacado: true,
-    porciones: "Barra 1000g",
-  },
-  {
-    id: "c2",
-    nombre: "Jamón Artesanal Selección",
-    descripcion: "Jamón cocido bajo en grasa con sabor ahumado suave. Excelente rendimiento para sandwiches y desayunos de barrio.",
-    precio: 42000,
-    categoria: "carnicos",
-    imagen: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=600&q=80",
-    disponible: true,
-    destacado: true,
-    porciones: "Bloque 1200g",
-  },
-  {
-    id: "c3",
-    nombre: "Chorizo Casero Gourmet (x6)",
-    descripcion: "Chorizos artesanales con 100% pulpa de cerdo, hierbas frescas y toque justo de pimentón. Sin excesos de grasa.",
-    precio: 24000,
-    categoria: "carnicos",
-    imagen: "https://images.unsplash.com/photo-1597362925123-77861d3fbac7?w=600&q=80",
-    disponible: true,
-    destacado: false,
-    porciones: "Pack x6 uds (600g)",
-  },
-  {
-    id: "c4",
-    nombre: "Morcilla Tradicional Campesina (x6)",
-    descripcion: "Receta típica de la abuela con arroz, arveja verde, especias y hierbabuena fresca. Calidad garantizada para tu mostrador.",
-    precio: 22000,
-    categoria: "carnicos",
-    imagen: "https://images.unsplash.com/photo-1544025162-d76694265947?w=600&q=80",
-    disponible: true,
-    destacado: false,
-    porciones: "Pack x6 uds",
-  },
-
-  // ── PAQUETE INDIVIDUAL ──
+  // ── PAQUETE INDIVIDUAL (MOSTADOR & TIENDA) ──
   {
     id: "p1",
     nombre: "Ponqué Vainilla Casero Individual",
@@ -149,8 +125,19 @@ export const PRODUCTOS_EJEMPLO: Producto[] = [
     destacado: false,
     porciones: "Pack 4 unidades",
   },
+  {
+    id: "p5",
+    nombre: "Muffins Chispas de Chocolate Individual",
+    descripcion: "Esponjoso panquecito horneado con abundantes gotas de chocolate semiamargo en capastel protector.",
+    precio: 3500,
+    categoria: "individual",
+    imagen: "https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=600&q=80",
+    disponible: true,
+    destacado: false,
+    porciones: "Individual (85g)",
+  },
 
-  // ── DULCES & POSTRES ──
+  // ── DULCES & SNACKS ──
   {
     id: "d1",
     nombre: "Alfajores de Arequipe Casero (x6)",
@@ -198,9 +185,8 @@ export const PRODUCTOS_EJEMPLO: Producto[] = [
 ];
 
 export const CATEGORIAS = [
-  { id: "todos", nombre: "Todos los Productos", emoji: "🍽️" },
-  { id: "tortas", nombre: "Tortas", emoji: "🎂" },
-  { id: "carnicos", nombre: "Productos Cárnicos", emoji: "🥩" },
+  { id: "todos", nombre: "Todos los Productos", emoji: "🍰" },
+  { id: "tortas", nombre: "Tortas & Pasteles", emoji: "🎂" },
   { id: "individual", nombre: "Paquete Individual", emoji: "📦" },
   { id: "dulces", nombre: "Dulces & Snacks", emoji: "🍬" },
 ];

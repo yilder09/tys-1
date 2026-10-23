@@ -10,7 +10,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
           {/* Logo y descripción */}
           <div className="md:col-span-2">
-            <div className="relative h-14 w-48 mb-4 bg-white/95 rounded-2xl p-2 inline-block">
+            <div className="relative h-14 w-48 mb-4 bg-[#fffdfc] rounded-2xl p-2 inline-block">
               <Image
                 src="/logo-tys.png"
                 alt="Tortas y Snak's - Andrés Suárez"
@@ -19,7 +19,7 @@ export default function Footer() {
               />
             </div>
             <p className="text-red-100/80 text-xs sm:text-sm leading-relaxed max-w-md mb-4">
-              Distribución tienda a tienda de productos cárnicos, tortas artesanales y paquetes individuales desde 2010. Fundado y dirigido por <strong>Andrés Suárez</strong>.
+              Distribución tienda a tienda de tortas artesanales, ponqués en paquete individual y repostería tradicional desde 2010. Fundado y dirigido por <strong>Andrés Suárez</strong>.
             </p>
             <div className="flex items-center gap-2 text-amber-300 text-xs font-bold">
               <Award size={15} />
@@ -55,7 +55,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-amber-300 transition-colors flex items-center gap-1"
                 >
-                  <ArrowRight size={12} /> Contactar Asesor
+                  <ArrowRight size={12} /> Contáctanos
                 </a>
               </li>
             </ul>
@@ -70,8 +70,8 @@ export default function Footer() {
               <div className="flex items-start gap-2">
                 <Phone size={15} className="text-amber-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold text-white">Línea WhatsApp</div>
-                  <div>+57 312 316 2831</div>
+                  <div className="font-bold text-white">Línea de Atención</div>
+                  <div>Atención y asesoría comercial directa</div>
                 </div>
               </div>
               <div className="flex items-start gap-2">
