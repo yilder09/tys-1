@@ -71,11 +71,10 @@ export default function AdminPage() {
           {errorAuth && <p className="text-red-600 font-bold text-xs mb-3">Contraseña incorrecta</p>}
           <button
             onClick={handleLogin}
-            className="w-full bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white font-bold py-2.5 rounded-2xl hover:opacity-90 transition-opacity shadow-md text-sm"
+            className="w-full bg-gradient-to-r from-red-950 via-red-900 to-red-800 text-white font-bold py-2.5 rounded-2xl hover:opacity-90 transition-opacity shadow-md text-sm cursor-pointer"
           >
             Ingresar al Panel
           </button>
-          <p className="mt-4 text-xs text-gray-400">Contraseña de acceso: tortasysnaks2024</p>
         </div>
       </div>
     );

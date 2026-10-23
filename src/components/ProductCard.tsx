@@ -1,13 +1,18 @@
 "use client";
 import Image from "next/image";
-import { Star, Clock, PackageCheck } from "lucide-react";
+import { Star, Clock, PackageCheck, Plus, MessageCircle, Check } from "lucide-react";
 import { Producto } from "@/lib/data";
+import { useCart } from "@/context/CartContext";
+import { useState } from "react";
 
 interface ProductCardProps {
   producto: Producto;
 }
 
 export default function ProductCard({ producto }: ProductCardProps) {
+  const { addItem } = useCart();
+  const [agregado, setAgregado] = useState(false);
+
   const getCategoryLabel = (cat: string) => {
     switch (cat) {
       case "tortas":
@@ -19,6 +24,19 @@ export default function ProductCard({ producto }: ProductCardProps) {
       default:
         return "🍰 Repostería";
     }
+  };
+
+  const handleAgregar = () => {
+    addItem(producto, 1);
+    setAgregado(true);
+    setTimeout(() => setAgregado(false), 1500);
+  };
+
+  const handlePedirDirecto = () => {
+    const msg = encodeURIComponent(
+      `Hola Tortas y Snak's! 👋 Me interesa cotizar directamente el producto: *${producto.nombre}* (${producto.porciones}). ¿Tienen disponibilidad?`
+    );
+    window.open(`https://wa.me/573123162831?text=${msg}`, "_blank");
   };
 
   return (
@@ -77,20 +95,36 @@ export default function ProductCard({ producto }: ProductCardProps) {
           </span>
         </div>
 
-        {/* Botón WhatsApp */}
+        {/* Botones de Acción: Agregar al Pedido o WhatsApp directo */}
         <div className="mt-auto">
           {producto.disponible ? (
-            <button
-              onClick={() => {
-                const msg = encodeURIComponent(
-                  `Hola Tortas y Snak's! 👋 Me interesa pedir información / cotización del producto: *${producto.nombre}* (${producto.porciones} - Línea ${producto.categoria}). ¿Tienen disponibilidad para entrega?`
-                );
-                window.open(`https://wa.me/573123162831?text=${msg}`, "_blank");
-              }}
-              className="w-full bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl hover:opacity-95 transition-all shadow-sm shadow-red-950/15 flex items-center justify-center gap-2 group-hover:shadow-md cursor-pointer"
-            >
-              <span>📱 Cotizar por WhatsApp</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleAgregar}
+                className="flex-1 bg-gradient-to-r from-red-950 via-red-800 to-red-700 hover:from-red-900 hover:to-red-600 text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-98"
+              >
+                {agregado ? (
+                  <>
+                    <Check size={14} className="text-amber-300" />
+                    <span>¡Agregado!</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus size={14} />
+                    <span>Agregar al Pedido</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                onClick={handlePedirDirecto}
+                title="Pedir solo este producto por WhatsApp"
+                className="p-2.5 rounded-xl border border-red-200 bg-red-50/50 hover:bg-red-100/70 text-red-800 transition-colors cursor-pointer"
+                aria-label="Pedir directo por WhatsApp"
+              >
+                <MessageCircle size={16} />
+              </button>
+            </div>
           ) : (
             <button
               disabled
