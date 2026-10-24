@@ -41,6 +41,7 @@ export default function AdminPage() {
   const [autenticado, setAutenticado] = useState(false);
   const [password, setPassword] = useState("");
   const [errorAuth, setErrorAuth] = useState(false);
+  const [mostrarPassword, setMostrarPassword] = useState(false);
 
   const [productos, setProductos] = useState<Producto[]>(PRODUCTOS_EJEMPLO);
   const [editando, setEditando] = useState<Producto | null>(null);
@@ -82,24 +83,36 @@ export default function AdminPage() {
   if (!autenticado) {
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center bg-gradient-to-br from-red-950 via-red-900 to-red-800 px-4">
-        <div className="bg-[#fffdfc] rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-sm text-center border border-red-200">
+        <div className="bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-sm text-center border border-red-200 dark:border-red-900/60">
           <div className="flex justify-center mb-5">
             <BrandLogo size="md" />
           </div>
-          <h1 className="text-xl font-black text-gray-950 mb-1">Panel de Control TyS</h1>
-          <p className="text-gray-500 text-xs mb-6">Ingresa tu contraseña para administrar el catálogo</p>
+          <h1 className="text-xl font-black text-gray-950 dark:text-white mb-1">Panel de Control TyS</h1>
+          <p className="text-gray-500 dark:text-red-200/70 text-xs mb-6">Ingresa tu contraseña para administrar el catálogo</p>
           <div className="relative mb-3">
-            <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-700" />
+            <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-red-700 dark:text-red-400" />
             <input
-              type="password"
+              type={mostrarPassword ? "text" : "password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleLogin()}
               placeholder="Contraseña de administrador"
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-red-200 focus:outline-none focus:border-red-700 text-sm bg-white"
+              autoComplete="new-password"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              className="w-full pl-10 pr-10 py-2.5 rounded-2xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-sm bg-white dark:bg-[#120305] dark:text-white"
             />
+            <button
+              type="button"
+              onClick={() => setMostrarPassword(!mostrarPassword)}
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-700 dark:hover:text-red-400 cursor-pointer"
+              title={mostrarPassword ? "Ocultar contraseña" : "Ver contraseña"}
+            >
+              {mostrarPassword ? <Eye size={16} /> : <Lock size={16} />}
+            </button>
           </div>
-          {errorAuth && <p className="text-red-600 font-bold text-xs mb-3">Contraseña incorrecta</p>}
+          {errorAuth && <p className="text-red-600 dark:text-red-400 font-bold text-xs mb-3">Contraseña incorrecta</p>}
           <button
             onClick={handleLogin}
             className="w-full bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white font-bold py-2.5 rounded-2xl hover:opacity-95 transition-opacity shadow-md text-sm cursor-pointer"
@@ -179,21 +192,21 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-[#fbf5f2] px-4 py-10">
+    <div className="min-h-screen pt-20 bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] px-4 py-10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
         {/* Header del Panel */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-[#fffdfc] p-6 rounded-3xl border border-red-100 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-[#fffdfc] dark:bg-[#1a0508] p-6 rounded-3xl border border-red-100 dark:border-red-900/60 shadow-xs">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs uppercase font-extrabold text-red-800 tracking-wider">
+              <span className="text-xs uppercase font-extrabold text-red-800 dark:text-amber-400 tracking-wider">
                 Administración de Catálogo
               </span>
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-gray-950">
+            <h1 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white">
               Panel de Productos TyS
             </h1>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 dark:text-red-200/70 mt-1">
               {productos.length} productos registrados para distribución y venta directa.
             </p>
           </div>
@@ -202,7 +215,7 @@ export default function AdminPage() {
             <Link
               href="/catalogo"
               target="_blank"
-              className="text-xs font-bold text-gray-700 hover:text-red-800 px-4 py-2.5 rounded-2xl border border-red-200 hover:bg-red-50/50 transition-colors"
+              className="text-xs font-bold text-gray-700 dark:text-red-200 hover:text-red-800 dark:hover:text-amber-400 px-4 py-2.5 rounded-2xl border border-red-200 dark:border-red-900/60 hover:bg-red-50/50 dark:hover:bg-red-950/50 transition-colors"
             >
               Ver Web en Vivo ↗
             </Link>
@@ -222,19 +235,19 @@ export default function AdminPage() {
 
         {/* ── FORMULARIO + PREVIEW EN VIVO ── */}
         {(creando || editando) && (
-          <div className="mb-10 bg-[#fffdfc] rounded-3xl p-6 sm:p-8 border border-red-200 shadow-xl animate-in fade-in duration-200">
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-red-100">
+          <div className="mb-10 bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl p-6 sm:p-8 border border-red-200 dark:border-red-900/60 shadow-xl animate-in fade-in duration-200">
+            <div className="flex items-center justify-between pb-4 mb-6 border-b border-red-100 dark:border-red-950/60">
               <div>
-                <h3 className="font-black text-lg text-gray-950">
+                <h3 className="font-black text-lg text-gray-950 dark:text-white">
                   {editando ? "✏️ Modificar Producto" : "➕ Crear Nuevo Producto"}
                 </h3>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-red-200/70">
                   Completa los campos y observa la vista previa en vivo a la derecha.
                 </p>
               </div>
               <button
                 onClick={cancelar}
-                className="p-2 rounded-xl text-gray-400 hover:text-red-700 transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-gray-400 hover:text-red-700 dark:hover:text-red-400 transition-colors cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -245,7 +258,7 @@ export default function AdminPage() {
               <div className="lg:col-span-7 space-y-4">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold text-gray-700 mb-1 block">
+                    <label className="text-xs font-bold text-gray-700 dark:text-red-200 mb-1 block">
                       Nombre del Producto *
                     </label>
                     <input
@@ -253,12 +266,12 @@ export default function AdminPage() {
                       value={form.nombre}
                       onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
                       placeholder="Ej: Torta de Chocolate Belga"
-                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs bg-white"
+                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs bg-white dark:bg-[#120305] dark:text-white"
                     />
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-gray-700 mb-1 block">
+                    <label className="text-xs font-bold text-gray-700 dark:text-red-200 mb-1 block">
                       Porciones / Presentación *
                     </label>
                     <input
@@ -266,20 +279,20 @@ export default function AdminPage() {
                       value={form.porciones}
                       onChange={(e) => setForm((f) => ({ ...f, porciones: e.target.value }))}
                       placeholder="Ej: 12-15 porciones ó Individual (80g)"
-                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs bg-white"
+                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs bg-white dark:bg-[#120305] dark:text-white"
                     />
                   </div>
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-bold text-gray-700 mb-1 block">
+                    <label className="text-xs font-bold text-gray-700 dark:text-red-200 mb-1 block">
                       Categoría
                     </label>
                     <select
                       value={form.categoria}
                       onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value as any }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs bg-white cursor-pointer"
+                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs bg-white dark:bg-[#120305] dark:text-white cursor-pointer"
                     >
                       {CATEGORIAS.filter((c) => c.id !== "todos").map((c) => (
                         <option key={c.id} value={c.id}>
@@ -290,7 +303,7 @@ export default function AdminPage() {
                   </div>
 
                   <div>
-                    <label className="text-xs font-bold text-gray-700 mb-1 block">
+                    <label className="text-xs font-bold text-gray-700 dark:text-red-200 mb-1 block">
                       Precio Interno COP (Opcional)
                     </label>
                     <input
@@ -298,15 +311,15 @@ export default function AdminPage() {
                       value={form.precio || ""}
                       onChange={(e) => setForm((f) => ({ ...f, precio: Number(e.target.value) }))}
                       placeholder="0"
-                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs bg-white"
+                      className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs bg-white dark:bg-[#120305] dark:text-white"
                     />
                   </div>
                 </div>
 
                 {/* ── SELECTOR DE FOTO: ARCHIVO O EN LÍNEA ── */}
-                <div className="p-4 rounded-2xl bg-red-50/50 border border-red-100 space-y-3">
+                <div className="p-4 rounded-2xl bg-red-50/50 dark:bg-red-950/40 border border-red-100 dark:border-red-900/60 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-red-950 block">
+                    <label className="text-xs font-bold text-red-950 dark:text-red-200 block">
                       Foto del Producto
                     </label>
                     <div className="flex gap-1">
@@ -316,7 +329,7 @@ export default function AdminPage() {
                         className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                           origenFoto === "preset"
                             ? "bg-red-800 text-white shadow-xs"
-                            : "bg-white text-gray-600 hover:text-red-800"
+                            : "bg-white dark:bg-[#120305] text-gray-600 dark:text-red-300 hover:text-red-800"
                         }`}
                       >
                         En Línea (Gratis)
@@ -327,7 +340,7 @@ export default function AdminPage() {
                         className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                           origenFoto === "archivo"
                             ? "bg-red-800 text-white shadow-xs"
-                            : "bg-white text-gray-600 hover:text-red-800"
+                            : "bg-white dark:bg-[#120305] text-gray-600 dark:text-red-300 hover:text-red-800"
                         }`}
                       >
                         Subir Archivo
@@ -338,7 +351,7 @@ export default function AdminPage() {
                         className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
                           origenFoto === "url"
                             ? "bg-red-800 text-white shadow-xs"
-                            : "bg-white text-gray-600 hover:text-red-800"
+                            : "bg-white dark:bg-[#120305] text-gray-600 dark:text-red-300 hover:text-red-800"
                         }`}
                       >
                         Pegar URL
@@ -348,7 +361,7 @@ export default function AdminPage() {
 
                   {origenFoto === "preset" && (
                     <div>
-                      <p className="text-[11px] text-gray-500 mb-2">
+                      <p className="text-[11px] text-gray-500 dark:text-red-200/70 mb-2">
                         Selecciona una foto profesional en línea (no ocupa espacio en el servidor ni tu PC):
                       </p>
                       <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-40 overflow-y-auto p-1">
@@ -359,7 +372,7 @@ export default function AdminPage() {
                             onClick={() => setForm((f) => ({ ...f, imagen: preset.url }))}
                             className={`group relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
                               form.imagen === preset.url
-                                ? "border-red-800 ring-2 ring-red-800/30 scale-95"
+                                ? "border-red-800 dark:border-amber-400 ring-2 ring-red-800/30 scale-95"
                                 : "border-transparent hover:border-red-300"
                             }`}
                           >
@@ -385,7 +398,7 @@ export default function AdminPage() {
 
                   {origenFoto === "archivo" && (
                     <div>
-                      <p className="text-[11px] text-gray-500 mb-2">
+                      <p className="text-[11px] text-gray-500 dark:text-red-200/70 mb-2">
                         Sube una foto desde tu computador o celular:
                       </p>
                       <input
@@ -398,7 +411,7 @@ export default function AdminPage() {
                       <button
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
-                        className="w-full py-3 px-4 rounded-xl border-2 border-dashed border-red-300 hover:border-red-600 bg-white text-red-900 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="w-full py-3 px-4 rounded-xl border-2 border-dashed border-red-300 dark:border-red-800 hover:border-red-600 bg-white dark:bg-[#120305] text-red-900 dark:text-amber-300 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                       >
                         <Upload size={16} />
                         <span>Hacer clic para elegir foto de tu dispositivo</span>
@@ -408,7 +421,7 @@ export default function AdminPage() {
 
                   {origenFoto === "url" && (
                     <div>
-                      <label className="text-[11px] text-gray-500 mb-1 block">
+                      <label className="text-[11px] text-gray-500 dark:text-red-200/70 mb-1 block">
                         Pega el enlace web de la imagen (de Google, Imgur, Cloudinary, etc.):
                       </label>
                       <input
@@ -416,14 +429,14 @@ export default function AdminPage() {
                         value={form.imagen}
                         onChange={(e) => setForm((f) => ({ ...f, imagen: e.target.value }))}
                         placeholder="https://ejemplo.com/mi-foto.jpg"
-                        className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs bg-white"
+                        className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs bg-white dark:bg-[#120305] dark:text-white"
                       />
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-gray-700 mb-1 block">
+                  <label className="text-xs font-bold text-gray-700 dark:text-red-200 mb-1 block">
                     Descripción del Producto *
                   </label>
                   <textarea
@@ -431,7 +444,7 @@ export default function AdminPage() {
                     onChange={(e) => setForm((f) => ({ ...f, descripcion: e.target.value }))}
                     rows={3}
                     placeholder="Describe los ingredientes, texturas y por qué le encantará a tus clientes..."
-                    className="w-full px-4 py-2.5 rounded-xl border border-red-200 focus:outline-none focus:border-red-700 text-xs resize-none bg-white"
+                    className="w-full px-4 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 focus:outline-none focus:border-red-700 text-xs resize-none bg-white dark:bg-[#120305] dark:text-white"
                   />
                 </div>
 
@@ -444,7 +457,7 @@ export default function AdminPage() {
                       onChange={(e) => setForm((f) => ({ ...f, disponible: e.target.checked }))}
                       className="accent-red-800 w-4 h-4"
                     />
-                    <span className="text-xs font-bold text-gray-700">Disponible para la venta</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-red-200">Disponible para la venta</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer select-none">
                     <input
@@ -453,7 +466,7 @@ export default function AdminPage() {
                       onChange={(e) => setForm((f) => ({ ...f, destacado: e.target.checked }))}
                       className="accent-amber-500 w-4 h-4"
                     />
-                    <span className="text-xs font-bold text-gray-700">⭐ Destacado en Inicio</span>
+                    <span className="text-xs font-bold text-gray-700 dark:text-red-200">⭐ Destacado en Inicio</span>
                   </label>
                 </div>
 
@@ -467,7 +480,7 @@ export default function AdminPage() {
                   </button>
                   <button
                     onClick={cancelar}
-                    className="bg-gray-100 text-gray-600 font-semibold px-6 py-2.5 rounded-xl hover:bg-gray-200 transition-colors text-xs cursor-pointer"
+                    className="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 font-semibold px-6 py-2.5 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-xs cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -475,15 +488,15 @@ export default function AdminPage() {
               </div>
 
               {/* ── VISTA PREVIA EN VIVO (5 COLUMNAS) ── */}
-              <div className="lg:col-span-5 bg-gradient-to-b from-red-50/60 to-transparent p-5 rounded-2xl border border-red-100 flex flex-col items-center">
-                <div className="flex items-center gap-2 mb-3 text-red-900 font-black text-xs uppercase tracking-wider">
+              <div className="lg:col-span-5 bg-gradient-to-b from-red-50/60 dark:from-red-950/40 to-transparent p-5 rounded-2xl border border-red-100 dark:border-red-900/60 flex flex-col items-center">
+                <div className="flex items-center gap-2 mb-3 text-red-900 dark:text-amber-400 font-black text-xs uppercase tracking-wider">
                   <Eye size={15} />
                   <span>Vista Previa en Vivo (Cliente)</span>
                 </div>
 
                 {/* Tarjeta de Preview Idéntica a la del Catálogo */}
-                <div className="w-full max-w-xs bg-[#fffdfc] rounded-3xl overflow-hidden shadow-md border border-red-100/90 flex flex-col">
-                  <div className="relative h-48 w-full overflow-hidden bg-red-100/50">
+                <div className="w-full max-w-xs bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl overflow-hidden shadow-md border border-red-100/90 dark:border-red-900/60 flex flex-col">
+                  <div className="relative h-48 w-full overflow-hidden bg-red-100/50 dark:bg-red-950/30">
                     {form.imagen ? (
                       <Image
                         src={form.imagen}
@@ -509,23 +522,23 @@ export default function AdminPage() {
                       )}
                     </div>
                     <div className="absolute top-2.5 right-2.5">
-                      <span className="bg-[#fffdfc]/95 text-red-950 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs capitalize">
+                      <span className="bg-[#fffdfc]/95 dark:bg-[#120305]/90 text-red-950 dark:text-red-200 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs capitalize">
                         {form.categoria}
                       </span>
                     </div>
                   </div>
 
                   <div className="p-4 flex flex-col flex-1">
-                    <h4 className="font-extrabold text-sm text-gray-900 mb-1 leading-snug">
+                    <h4 className="font-extrabold text-sm text-gray-900 dark:text-white mb-1 leading-snug">
                       {form.nombre || "Nombre de tu producto"}
                     </h4>
-                    <p className="text-[11px] text-gray-500 mb-3 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-gray-500 dark:text-red-200/70 mb-3 line-clamp-2 leading-relaxed">
                       {form.descripcion || "Aquí se verá la descripción de los ingredientes y el sabor del producto..."}
                     </p>
 
-                    <div className="flex items-center justify-between py-1.5 border-t border-b border-red-100/40 mb-3 text-[10px] text-gray-500 font-medium">
-                      <span className="flex items-center gap-1 text-red-900 font-semibold">
-                        <PackageCheck size={12} className="text-red-700" />
+                    <div className="flex items-center justify-between py-1.5 border-t border-b border-red-100/40 dark:border-red-950/60 mb-3 text-[10px] text-gray-500 dark:text-gray-400 font-medium">
+                      <span className="flex items-center gap-1 text-red-900 dark:text-amber-400 font-semibold">
+                        <PackageCheck size={12} className="text-red-700 dark:text-amber-400" />
                         {form.porciones || "Porciones"}
                       </span>
                       <span className="flex items-center gap-1">
@@ -540,7 +553,7 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <p className="text-[10px] text-gray-400 mt-3 text-center">
+                <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-3 text-center">
                   Cualquier cambio que escribas se reflejará instantáneamente aquí.
                 </p>
               </div>
@@ -549,19 +562,19 @@ export default function AdminPage() {
         )}
 
         {/* ── TABLA DE PRODUCTOS REGISTRADOS ── */}
-        <div className="bg-[#fffdfc] rounded-3xl border border-red-100/80 shadow-xs overflow-hidden">
-          <div className="p-4 sm:p-5 border-b border-red-100/60 flex items-center justify-between">
-            <h3 className="font-black text-sm text-gray-950 uppercase tracking-wider">
+        <div className="bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl border border-red-100/80 dark:border-red-900/60 shadow-xs overflow-hidden">
+          <div className="p-4 sm:p-5 border-b border-red-100/60 dark:border-red-950/60 flex items-center justify-between">
+            <h3 className="font-black text-sm text-gray-950 dark:text-white uppercase tracking-wider">
               Inventario Activo del Catálogo
             </h3>
-            <span className="text-xs text-gray-400">
+            <span className="text-xs text-gray-400 dark:text-gray-500">
               Total: {productos.length} items
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
-              <thead className="bg-red-50/60 text-red-950 text-[11px] uppercase font-black">
+              <thead className="bg-red-50/60 dark:bg-red-950/60 text-red-950 dark:text-red-200 text-[11px] uppercase font-black">
                 <tr>
                   <th className="px-5 py-3.5 text-left">Foto</th>
                   <th className="px-4 py-3.5 text-left">Producto</th>
@@ -572,11 +585,11 @@ export default function AdminPage() {
                   <th className="px-4 py-3.5 text-center">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-red-100/40">
+              <tbody className="divide-y divide-red-100/40 dark:divide-red-950/40">
                 {productos.map((p) => (
-                  <tr key={p.id} className="hover:bg-red-50/30 transition-colors">
+                  <tr key={p.id} className="hover:bg-red-50/30 dark:hover:bg-red-950/30 transition-colors">
                     <td className="px-5 py-3">
-                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-red-100 flex-shrink-0">
+                      <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-red-100 dark:bg-red-950 flex-shrink-0">
                         <Image
                           src={p.imagen}
                           alt={p.nombre}
@@ -586,13 +599,13 @@ export default function AdminPage() {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="font-bold text-gray-900 text-xs">{p.nombre}</div>
+                      <div className="font-bold text-gray-900 dark:text-white text-xs">{p.nombre}</div>
                       <div className="text-gray-400 text-[11px] line-clamp-1 max-w-xs">{p.descripcion}</div>
                     </td>
-                    <td className="px-4 py-3 capitalize font-semibold text-gray-600">
+                    <td className="px-4 py-3 capitalize font-semibold text-gray-600 dark:text-red-200">
                       {p.categoria}
                     </td>
-                    <td className="px-4 py-3 font-medium text-gray-500">
+                    <td className="px-4 py-3 font-medium text-gray-500 dark:text-gray-400">
                       {p.porciones}
                     </td>
                     <td className="px-4 py-3 text-center">
@@ -602,9 +615,9 @@ export default function AdminPage() {
                         title={p.disponible ? "Marcar como agotado" : "Marcar como disponible"}
                       >
                         {p.disponible ? (
-                          <ToggleRight size={24} className="text-emerald-600 inline" />
+                          <ToggleRight size={24} className="text-emerald-500 inline" />
                         ) : (
-                          <ToggleLeft size={24} className="text-gray-300 inline" />
+                          <ToggleLeft size={24} className="text-gray-300 dark:text-gray-600 inline" />
                         )}
                       </button>
                     </td>
@@ -617,14 +630,14 @@ export default function AdminPage() {
                       <div className="flex items-center justify-center gap-1.5">
                         <button
                           onClick={() => iniciarEdicion(p)}
-                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors cursor-pointer"
                           title="Editar producto"
                         >
                           <Pencil size={15} />
                         </button>
                         <button
                           onClick={() => eliminar(p.id)}
-                          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                          className="p-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
                           title="Eliminar producto"
                         >
                           <Trash2 size={15} />

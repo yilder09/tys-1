@@ -5,8 +5,8 @@ import BrandLogo from "@/components/BrandLogo";
 
 export default function Footer() {
   return (
-    <footer className="bg-gradient-to-br from-red-950 via-[#3a060b] to-[#220306] text-white border-t border-red-900/50 pt-14 pb-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+    <footer className="w-full min-w-full relative overflow-hidden bg-gradient-to-br from-red-950 via-[#3a060b] to-[#220306] text-white border-t border-red-900/50 pt-14 pb-10">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* ── BANNER DE VALOR & CONFIANZA ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pb-12 mb-12 border-b border-red-900/50">
           <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xs">
@@ -154,7 +154,7 @@ export default function Footer() {
                 href="https://wa.me/573123162831?text=Hola%20Andr%C3%A9s%20Su%C3%A1rez!%20Quiero%20solicitar%20asesor%C3%ADa%20comercial"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-red-950 font-black transition-all shadow-md text-xs"
+                className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-red-950 font-black transition-all shadow-md text-xs cursor-pointer"
               >
                 <MessageCircle size={15} />
                 <span>Chat Directo en WhatsApp</span>
