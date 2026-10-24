@@ -11,6 +11,16 @@ function CatalogoContent() {
 
   const [search, setSearch] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState("todos");
+  const [productos, setProductos] = useState(PRODUCTOS_EJEMPLO);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tys_admin_products");
+      if (saved) {
+        setProductos(JSON.parse(saved));
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (categoriaQuery && CATEGORIAS.some((c) => c.id === categoriaQuery)) {
@@ -21,7 +31,7 @@ function CatalogoContent() {
   }, [categoriaQuery]);
 
   const productosFiltrados = useMemo(() => {
-    return PRODUCTOS_EJEMPLO.filter((p) => {
+    return productos.filter((p) => {
       const matchSearch =
         p.nombre.toLowerCase().includes(search.toLowerCase()) ||
         p.descripcion.toLowerCase().includes(search.toLowerCase());
@@ -29,7 +39,7 @@ function CatalogoContent() {
         categoriaActiva === "todos" || p.categoria === categoriaActiva;
       return matchSearch && matchCategoria;
     });
-  }, [search, categoriaActiva]);
+  }, [productos, search, categoriaActiva]);
 
   return (
     <div className="min-h-screen pt-20 bg-[#fbf5f2]">

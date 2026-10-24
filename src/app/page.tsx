@@ -1,12 +1,23 @@
 "use client";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, Star, Heart, Truck, ShieldCheck, Flame, Sparkles, Award } from "lucide-react";
-import { PRODUCTOS_EJEMPLO, CATEGORIAS } from "@/lib/data";
+import { PRODUCTOS_EJEMPLO, CATEGORIAS, Producto } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 
-const DESTACADOS = PRODUCTOS_EJEMPLO.filter((p) => p.destacado);
-
 export default function Home() {
+  const [productos, setProductos] = useState<Producto[]>(PRODUCTOS_EJEMPLO);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("tys_admin_products");
+      if (saved) {
+        setProductos(JSON.parse(saved));
+      }
+    } catch {}
+  }, []);
+
+  const destacados = productos.filter((p) => p.destacado);
   const lineasProducto = [
     {
       id: "tortas",
@@ -163,7 +174,7 @@ export default function Home() {
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {DESTACADOS.map((producto) => (
+            {destacados.map((producto) => (
               <ProductCard key={producto.id} producto={producto} />
             ))}
           </div>

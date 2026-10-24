@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Menu, X, MessageCircle, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -31,17 +32,9 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
-        {/* Logo Oficial con Andrés Suárez */}
-        <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative h-12 w-36 sm:w-44 flex items-center">
-            <Image
-              src="/logo-tys.png"
-              alt="Tortas y Snak's - Andrés Suárez"
-              fill
-              className="object-contain object-left group-hover:scale-105 transition-transform"
-              priority
-            />
-          </div>
+        {/* Logo Oficial Modernizado con Andrés Suárez */}
+        <Link href="/" className="group">
+          <BrandLogo size="md" />
         </Link>
 
         {/* Enlaces principales limpios */}

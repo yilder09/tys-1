@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Truck, Heart, Star, ShieldCheck, MapPin, Phone, Award, Users } from "lucide-react";
+import BrandLogo from "@/components/BrandLogo";
 
 export default function NosotrosPage() {
   return (
@@ -30,14 +31,9 @@ export default function NosotrosPage() {
       <section className="py-20 px-4 max-w-6xl mx-auto">
         <div className="grid md:grid-cols-12 gap-10 items-center">
           <div className="md:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm aspect-square bg-[#fffdfc] rounded-3xl p-6 shadow-xl border border-red-100/80 flex flex-col items-center justify-center text-center">
-              <div className="relative w-44 h-24 mb-4">
-                <Image
-                  src="/logo-tys.png"
-                  alt="Tortas y Snak's - Andrés Suárez"
-                  fill
-                  className="object-contain"
-                />
+            <div className="relative w-full max-w-sm bg-[#fffdfc] rounded-3xl p-8 shadow-xl border border-red-100/80 flex flex-col items-center justify-center text-center">
+              <div className="mb-6 flex justify-center">
+                <BrandLogo size="lg" />
               </div>
               <div className="w-12 h-1 bg-red-800 rounded-full mb-4" />
               <h3 className="text-xl font-black text-gray-950">Andrés Suárez</h3>
