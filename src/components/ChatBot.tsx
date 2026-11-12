@@ -130,7 +130,7 @@ export default function ChatBot() {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 sm:bottom-24 right-3 sm:right-6 z-50 w-[94vw] sm:w-[410px] h-[520px] max-h-[80vh] bg-white rounded-3xl shadow-2xl shadow-red-950/30 border border-red-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed bottom-20 sm:bottom-24 right-4 sm:right-6 z-50 w-[92vw] sm:w-[410px] h-[550px] max-h-[85vh] bg-white rounded-3xl shadow-2xl shadow-red-950/30 border border-red-200 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
           {/* Header Rojo Imponente */}
           <div className="bg-gradient-to-r from-red-950 via-red-900 to-red-800 p-4 flex items-center justify-between text-white flex-shrink-0 shadow-md">
             <div className="flex items-center gap-3">
@@ -257,7 +257,7 @@ export default function ChatBot() {
       {/* Botón flotante para abrir el Chatbot */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="fixed bottom-18 sm:bottom-6 right-3.5 sm:right-6 z-40 bg-gradient-to-tr from-red-950 via-red-800 to-red-700 text-white w-12 sm:w-14 h-12 sm:h-14 rounded-2xl flex items-center justify-center shadow-xl shadow-red-950/35 hover:scale-105 active:scale-95 transition-all group border-2 border-red-300/30 cursor-pointer"
+        className="fixed bottom-5 sm:bottom-6 right-4 sm:right-6 z-40 bg-gradient-to-tr from-red-950 via-red-800 to-red-700 text-white w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl shadow-red-950/35 hover:scale-105 active:scale-95 transition-all group border-2 border-red-300/30 cursor-pointer"
         aria-label="Abrir chat con Torti"
       >
         {open ? (
