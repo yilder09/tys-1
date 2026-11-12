@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Star, Clock, PackageCheck, Plus, MessageCircle, Check } from "lucide-react";
-import { Producto } from "@/lib/data";
+import { Producto, formatPrecio } from "@/lib/data";
 import { useCart } from "@/context/CartContext";
 import { useState } from "react";
 
@@ -18,9 +18,9 @@ export default function ProductCard({ producto }: ProductCardProps) {
       case "tortas":
         return "🎂 Torta";
       case "individual":
-        return "📦 Paquete Individual";
+        return "📦 Individual";
       case "dulces":
-        return "🍬 Dulce / Snack";
+        return "🍬 Snack";
       default:
         return "🍰 Repostería";
     }
@@ -40,15 +40,15 @@ export default function ProductCard({ producto }: ProductCardProps) {
   };
 
   return (
-    <div className="product-card bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl overflow-hidden shadow-xs border border-red-100/70 dark:border-red-900/50 flex flex-col group hover:border-red-200 dark:hover:border-red-700/60 transition-all">
-      {/* Imagen */}
-      <div className="relative h-52 w-full overflow-hidden bg-red-50/50 dark:bg-red-950/30">
+    <div className="product-card bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl overflow-hidden shadow-xs border border-red-100/70 dark:border-red-900/50 flex flex-col group hover:border-red-200 dark:hover:border-red-700/60 transition-all hover:shadow-lg">
+      {/* Imagen con altura responsiva */}
+      <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-red-50/50 dark:bg-red-950/30">
         <Image
           src={producto.imagen}
           alt={producto.nombre}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60" />
 
@@ -68,23 +68,29 @@ export default function ProductCard({ producto }: ProductCardProps) {
 
         {/* Categoría badge */}
         <div className="absolute top-3 right-3">
-          <span className="bg-[#fffdfc]/95 dark:bg-[#120305]/90 backdrop-blur-md text-red-950 dark:text-red-200 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs border border-red-100/60 dark:border-red-900/40">
+          <span className="bg-[#fffdfc]/95 dark:bg-[#120305]/90 backdrop-blur-md text-red-950 dark:text-red-200 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs border border-red-100/60 dark:border-red-900/40">
             {getCategoryLabel(producto.categoria)}
           </span>
         </div>
       </div>
 
-      {/* Contenido */}
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-extrabold text-base text-gray-900 dark:text-white group-hover:text-red-800 dark:group-hover:text-amber-400 transition-colors mb-1.5 leading-snug">
-          {producto.nombre}
-        </h3>
-        <p className="text-xs text-gray-600 dark:text-red-200/80 mb-4 line-clamp-2 leading-relaxed flex-1">
+      {/* Contenido con espaciado ergonómico */}
+      <div className="p-4 sm:p-5 flex flex-col flex-1">
+        <div className="flex items-baseline justify-between gap-2 mb-1.5">
+          <h3 className="font-extrabold text-sm sm:text-base text-gray-900 dark:text-white group-hover:text-red-800 dark:group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
+            {producto.nombre}
+          </h3>
+          <span className="text-sm font-black text-red-800 dark:text-amber-400 whitespace-nowrap">
+            {formatPrecio(producto.precio)}
+          </span>
+        </div>
+
+        <p className="text-xs text-gray-600 dark:text-red-200/80 mb-3 sm:mb-4 line-clamp-2 leading-relaxed flex-1">
           {producto.descripcion}
         </p>
 
         {/* Presentación / Info */}
-        <div className="flex items-center justify-between py-2 border-t border-b border-red-100/40 dark:border-red-950/60 mb-4 text-[11px] text-gray-500 dark:text-gray-400 font-medium">
+        <div className="flex items-center justify-between py-2 border-t border-b border-red-100/40 dark:border-red-950/60 mb-3 sm:mb-4 text-[11px] text-gray-500 dark:text-gray-400 font-medium">
           <span className="flex items-center gap-1 text-red-900 dark:text-amber-300 font-semibold">
             <PackageCheck size={13} className="text-red-700 dark:text-amber-400" />
             {producto.porciones}
@@ -119,7 +125,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
               <button
                 onClick={handlePedirDirecto}
                 title="Pedir solo este producto por WhatsApp"
-                className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/40 hover:bg-red-100/70 dark:hover:bg-red-900/50 text-red-800 dark:text-amber-300 transition-colors cursor-pointer"
+                className="p-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-red-50/50 dark:bg-red-950/40 hover:bg-red-100/70 dark:hover:bg-red-900/50 text-red-800 dark:text-amber-300 transition-colors cursor-pointer active:scale-95"
                 aria-label="Pedir directo por WhatsApp"
               >
                 <MessageCircle size={16} />
