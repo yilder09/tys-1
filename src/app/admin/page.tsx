@@ -163,7 +163,7 @@ export default function AdminPage() {
 
   if (!autenticado) {
     return (
-      <div className="min-h-screen pt-20 flex items-center justify-center bg-gradient-to-br from-red-950 via-red-900 to-red-800 px-4">
+      <div className="min-h-screen pt-28 sm:pt-28 flex items-center justify-center bg-gradient-to-br from-red-950 via-red-900 to-red-800 px-4">
         <div className="bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl shadow-2xl p-6 sm:p-10 w-full max-w-sm text-center border border-red-200 dark:border-red-900/60">
           <div className="flex justify-center mb-5">
             <BrandLogo size="md" />
@@ -285,7 +285,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen pt-20 bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] px-3 sm:px-6 py-6 sm:py-10 transition-colors duration-300">
+    <div className="min-h-screen pt-28 sm:pt-28 bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] px-3 sm:px-6 py-6 sm:py-10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
         {/* Banner de Notificación de Sincronización */}
         {mensajeExito && (

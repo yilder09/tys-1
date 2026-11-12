@@ -62,8 +62,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] transition-colors duration-300">
-      {/* ── HERO IMPONENTE ROJO TyS (OPTIMIZADO PARA MÓVIL) ── */}
-      <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-red-950 via-[#700b1a] to-red-900 dark:from-[#110103] dark:via-[#42040c] dark:to-[#1f0206] text-white pt-24 sm:pt-28 pb-16 sm:pb-20 px-4">
+      {/* ── HERO IMPONENTE ROJO TyS (ESPACIADO PERFECTO CON NAVBAR) ── */}
+      <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-red-950 via-[#700b1a] to-red-900 dark:from-[#110103] dark:via-[#42040c] dark:to-[#1f0206] text-white pt-32 sm:pt-32 pb-16 sm:pb-20 px-4">
         {/* Glows y elementos decorativos de fondo */}
         <div className="absolute top-10 left-10 w-72 sm:w-96 h-72 sm:h-96 bg-red-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob pointer-events-none" />
         <div className="absolute bottom-10 right-10 w-72 sm:w-96 h-72 sm:h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob animation-delay-2000 pointer-events-none" />
