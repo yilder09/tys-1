@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PRODUCTOS_EJEMPLO, CATEGORIAS, formatPrecio, Producto } from "@/lib/data";
-import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Lock, Eye, Upload, Globe, Check, Star, Clock, PackageCheck, Sparkles, X, RefreshCw, CheckCircle2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Lock, Eye, Upload, Globe, Check, Star, Clock, PackageCheck, Sparkles, X, RefreshCw, CheckCircle2, Download, FileJson, RotateCcw } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 
 const ADMIN_PASSWORD = "tortasysnaks2024";
@@ -52,11 +52,15 @@ export default function AdminPage() {
   const [mensajeExito, setMensajeExito] = useState("");
   const [subiendoFoto, setSubiendoFoto] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const jsonFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Cargar productos al iniciar (primero local, luego sincroniza con API del servidor)
+  // Cargar productos al iniciar (primero local, luego sincroniza con API del servidor si es más reciente)
   useEffect(() => {
+    let localTimestamp = 0;
     try {
       const guardados = localStorage.getItem("tys_admin_products");
+      const ts = localStorage.getItem("tys_admin_timestamp");
+      if (ts) localTimestamp = Number(ts);
       if (guardados) {
         setProductos(JSON.parse(guardados));
       }
@@ -67,10 +71,16 @@ export default function AdminPage() {
       .then((r) => r.json())
       .then((data) => {
         if (data?.success && Array.isArray(data.productos) && data.productos.length > 0) {
-          setProductos(data.productos);
-          try {
-            localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
-          } catch {}
+          const serverTimestamp = Number(data.timestamp || 0);
+          if (serverTimestamp >= localTimestamp || localTimestamp === 0) {
+            setProductos(data.productos);
+            try {
+              localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
+              if (serverTimestamp > 0) {
+                localStorage.setItem("tys_admin_timestamp", String(serverTimestamp));
+              }
+            } catch {}
+          }
         }
       })
       .catch(() => {});
@@ -119,9 +129,11 @@ export default function AdminPage() {
 
   // Guardar en Estado + LocalStorage + API del Servidor
   const sincronizarConServidor = async (nuevos: Producto[]) => {
+    const now = Date.now();
     setProductos(nuevos);
     try {
       localStorage.setItem("tys_admin_products", JSON.stringify(nuevos));
+      localStorage.setItem("tys_admin_timestamp", String(now));
     } catch {
       // Ignorar
     }
@@ -134,6 +146,7 @@ export default function AdminPage() {
         body: JSON.stringify({
           productos: nuevos,
           password: ADMIN_PASSWORD,
+          timestamp: now,
         }),
       });
       const data = await res.json();
@@ -149,6 +162,43 @@ export default function AdminPage() {
       setTimeout(() => setMensajeExito(""), 3500);
     } finally {
       setGuardandoServidor(false);
+    }
+  };
+
+  const descargarJSON = () => {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(productos, null, 2));
+    const downloadAnchor = document.createElement("a");
+    downloadAnchor.setAttribute("href", dataStr);
+    downloadAnchor.setAttribute("download", "productos-db.json");
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  };
+
+  const handleImportarJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target?.result as string);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          sincronizarConServidor(parsed);
+          alert(`¡Catálogo importado exitosamente con ${parsed.length} productos!`);
+        } else {
+          alert("El archivo no contiene un listado de productos válido.");
+        }
+      } catch {
+        alert("Error al leer el archivo JSON.");
+      }
+    };
+    reader.readAsText(file);
+    if (e.target) e.target.value = "";
+  };
+
+  const restablecerCatalogo = () => {
+    if (confirm("¿Estás seguro de restablecer el catálogo a los 15 productos originales de Tortas y Snak's?")) {
+      sincronizarConServidor(PRODUCTOS_EJEMPLO);
     }
   };
 
@@ -313,11 +363,42 @@ export default function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <input
+              ref={jsonFileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportarJSON}
+              className="hidden"
+            />
             {guardandoServidor && (
               <span className="text-xs font-bold text-red-800 dark:text-amber-400 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950/60">
                 <RefreshCw size={12} className="animate-spin" /> Guardando en servidor...
               </span>
             )}
+            <button
+              onClick={descargarJSON}
+              title="Descargar una copia de seguridad en archivo JSON con los cambios vigentes"
+              className="text-xs font-bold text-gray-700 dark:text-red-200 hover:text-red-800 dark:hover:text-amber-400 px-3 py-2 rounded-2xl border border-red-200 dark:border-red-900/60 hover:bg-red-50/50 dark:hover:bg-red-950/50 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download size={13} />
+              <span>Exportar JSON</span>
+            </button>
+            <button
+              onClick={() => jsonFileInputRef.current?.click()}
+              title="Subir un archivo JSON previamente guardado para restaurar o cargar productos"
+              className="text-xs font-bold text-gray-700 dark:text-red-200 hover:text-red-800 dark:hover:text-amber-400 px-3 py-2 rounded-2xl border border-red-200 dark:border-red-900/60 hover:bg-red-50/50 dark:hover:bg-red-950/50 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <FileJson size={13} />
+              <span>Importar JSON</span>
+            </button>
+            <button
+              onClick={restablecerCatalogo}
+              title="Restablecer el catálogo a los 15 productos originales de fábrica"
+              className="text-xs font-bold text-gray-500 hover:text-red-700 px-2.5 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors flex items-center gap-1 cursor-pointer"
+            >
+              <RotateCcw size={12} />
+              <span className="hidden sm:inline">Restablecer</span>
+            </button>
             <Link
               href="/catalogo"
               target="_blank"
@@ -378,7 +459,10 @@ export default function AdminPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-1.5">
-                      Precio ($ COP) *
+                      Precio de Referencia Interno ($ COP)
+                      <span className="text-[10px] text-gray-400 font-normal block">
+                        (Uso administrativo interno. En la web pública se muestra &quot;Cotizar&quot;)
+                      </span>
                     </label>
                     <input
                       type="number"
@@ -619,8 +703,8 @@ export default function AdminPage() {
                       <h4 className="font-extrabold text-sm text-gray-900 dark:text-white line-clamp-1">
                         {form.nombre || "Nombre de la Torta o Ponqué"}
                       </h4>
-                      <span className="text-sm font-black text-red-800 dark:text-amber-400 whitespace-nowrap">
-                        {form.precio > 0 ? formatPrecio(form.precio) : "$ 0 COP"}
+                      <span className="text-[11px] font-bold text-red-800 dark:text-amber-400 bg-red-100/70 dark:bg-red-950/70 px-2 py-0.5 rounded-full whitespace-nowrap">
+                        Cotizar
                       </span>
                     </div>
 
@@ -642,7 +726,7 @@ export default function AdminPage() {
                       disabled
                       className="w-full bg-gradient-to-r from-red-950 via-red-800 to-red-700 text-white text-xs font-bold py-2 rounded-xl opacity-90"
                     >
-                      Agregar al Pedido
+                      Agregar a Cotización
                     </button>
                   </div>
                 </div>
@@ -681,8 +765,8 @@ export default function AdminPage() {
               <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h4 className="font-extrabold text-sm text-gray-900 dark:text-white line-clamp-1">{p.nombre}</h4>
-                  <span className="text-xs font-black text-red-800 dark:text-amber-400 whitespace-nowrap">
-                    {formatPrecio(p.precio)}
+                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800/80 px-2 py-0.5 rounded-md whitespace-nowrap" title="Precio de referencia interno">
+                    Ref: {formatPrecio(p.precio)}
                   </span>
                 </div>
                 <p className="text-xs text-gray-500 dark:text-red-200/70 mb-3 line-clamp-1">{p.porciones}</p>

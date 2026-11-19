@@ -15,8 +15,11 @@ function CatalogoContent() {
 
   useEffect(() => {
     // 1. Carga inicial rápida desde caché
+    let localTimestamp = 0;
     try {
       const saved = localStorage.getItem("tys_admin_products");
+      const ts = localStorage.getItem("tys_admin_timestamp");
+      if (ts) localTimestamp = Number(ts);
       if (saved) {
         setProductos(JSON.parse(saved));
       }
@@ -27,10 +30,16 @@ function CatalogoContent() {
       .then((r) => r.json())
       .then((data) => {
         if (data?.success && Array.isArray(data.productos) && data.productos.length > 0) {
-          setProductos(data.productos);
-          try {
-            localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
-          } catch {}
+          const serverTimestamp = Number(data.timestamp || 0);
+          if (serverTimestamp >= localTimestamp || localTimestamp === 0) {
+            setProductos(data.productos);
+            try {
+              localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
+              if (serverTimestamp > 0) {
+                localStorage.setItem("tys_admin_timestamp", String(serverTimestamp));
+              }
+            } catch {}
+          }
         }
       })
       .catch(() => {});

@@ -18,7 +18,7 @@ const SUGERENCIAS_INICIALES = [
   "📦 Paquetes para mi tienda",
   "🚚 ¿Cómo funciona la ruta?",
   "🍰 Sabores de tortas",
-  "💰 Precios por mayor",
+  "📋 Solicitar cotización",
 ];
 
 export default function ChatBot() {

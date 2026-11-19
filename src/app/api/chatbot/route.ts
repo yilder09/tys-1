@@ -60,15 +60,9 @@ function motorLocalAvanzado(mensaje: string, historial: ChatMessage[] = []): str
     return `🏪 ¡Excelente! Para dueños de tiendas y minimercados, nuestro modelo con **Andrés Suárez** desde **2010** está pensado para darte **alta rotación y buen margen**:\n\n• **Paquete Individual**: Ponqués caseros, tortas en blíster y brownies de rotación diaria en mostrador con empaque hermético y fecha clara.\n• **Tortas y Postres**: Para vitrina refrigerada o encargos especiales de tus clientes del barrio.\n• **Rutas directas**: Te visitamos periódicamente en tu negocio con nuestra flota propia sin que pagues fletes extra.\n\n¿En qué sector o barrio está ubicado tu local? Escríbenos al **312 316 2831** para verificar la ruta que te corresponde.`;
   }
 
-  // 3. Precios y presupuestos
+  // 3. Precios y presupuestos (Política de cotización personalizada)
   if (m.includes("precio") || m.includes("cuesta") || m.includes("vale") || m.includes("cotiz") || m.includes("cuanto") || m.includes("cuánto")) {
-    if (m.includes("torta") || m.includes("chocolate") || m.includes("tres leches")) {
-      return `🎂 Nuestras tortas artesanales grandes (de 10 a 15 porciones) tienen un costo promedio entre $70.000 y $90.000 COP según el sabor y tamaño, preparadas con ingredientes 100% frescos.\n\n¿Te interesa alguna en específico (Chocolate Belga, Tres Leches, Genovesa, Maracuyá o Zanahoria)?`;
-    }
-    if (m.includes("individual") || m.includes("ponque") || m.includes("ponqué") || m.includes("brownie")) {
-      return `📦 La línea de **Paquete Individual** para tiendas tiene precios mayoristas sumamente accesibles (desde $3.000 a $4.000 por unidad al por mayor) para que obtengas un margen atractivo de ganancia en tu mostrador.\n\n¿Cuántas unidades o bandejas te gustaría cotizar?`;
-    }
-    return `💰 Manejamos dos esquemas de precios:\n1. **Precios unitarios** para clientes particulares y eventos.\n2. **Precios mayoristas con descuento** para tiendas y negocios aliados que surten con frecuencia.\n\n¿Tu compra sería para consumo personal/evento o para surtir un local comercial?`;
+    return `💰 **Cotizaciones y Tarifas TyS**:\n\nEn nuestro sitio web no publicamos precios fijos porque manejamos esquemas preferenciales según tu tipo de pedido:\n\n• 🏪 **Para Tenderos y Minimercados**: Precios mayoristas por paca/docena diseñados para darte un excelente margen de ganancia.\n• 🎂 **Para Eventos y Familias**: Cotizaciones exactas según tamaño, sabor y porciones requeridas.\n\n📱 Don Andrés Suárez te envía la lista de cotización directamente a tu WhatsApp (**312 316 2831**). ¿Deseas cotizar para surtir tu negocio o para una celebración especial?`;
   }
 
   // 4. Preguntas sobre conservación, frescura o ingredientes

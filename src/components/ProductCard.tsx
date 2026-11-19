@@ -34,7 +34,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
 
   const handlePedirDirecto = () => {
     const msg = encodeURIComponent(
-      `Hola Tortas y Snak's! 👋 Me interesa cotizar directamente el producto: *${producto.nombre}* (${producto.porciones}). ¿Tienen disponibilidad?`
+      `Hola Tortas y Snak's! 👋 Me interesa cotizar directamente el producto: *${producto.nombre}* (${producto.porciones}). ¿Qué valor y disponibilidad manejan para entrega?`
     );
     window.open(`https://wa.me/573123162831?text=${msg}`, "_blank");
   };
@@ -80,8 +80,8 @@ export default function ProductCard({ producto }: ProductCardProps) {
           <h3 className="font-extrabold text-sm sm:text-base text-gray-900 dark:text-white group-hover:text-red-800 dark:group-hover:text-amber-400 transition-colors leading-snug line-clamp-1">
             {producto.nombre}
           </h3>
-          <span className="text-sm font-black text-red-800 dark:text-amber-400 whitespace-nowrap">
-            {formatPrecio(producto.precio)}
+          <span className="text-[11px] font-bold text-red-800 dark:text-amber-400 bg-red-100/70 dark:bg-red-950/70 px-2.5 py-0.5 rounded-full whitespace-nowrap border border-red-200/50 dark:border-red-900/50">
+            Cotizar
           </span>
         </div>
 
@@ -117,7 +117,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
                 ) : (
                   <>
                     <Plus size={14} />
-                    <span>Agregar al Pedido</span>
+                    <span>Agregar a Cotización</span>
                   </>
                 )}
               </button>
