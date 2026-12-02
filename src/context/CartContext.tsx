@@ -28,7 +28,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Cargar carrito desde localStorage al montar
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("tys_cart");
+      localStorage.removeItem("tys_cart");
+      const saved = localStorage.getItem("tys_cart_v2");
       if (saved) {
         setItems(JSON.parse(saved));
       }
@@ -42,7 +43,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isLoaded) {
       try {
-        localStorage.setItem("tys_cart", JSON.stringify(items));
+        localStorage.setItem("tys_cart_v2", JSON.stringify(items));
       } catch {
         // Ignorar errores de storage
       }

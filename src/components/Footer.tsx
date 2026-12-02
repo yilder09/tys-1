@@ -77,25 +77,19 @@ export default function Footer() {
               <li>
                 <Link href="/catalogo?categoria=tortas" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                   <ArrowRight size={12} className="text-amber-400" />
-                  <span>Tortas Artesanales (Chocolate, 3 Leches)</span>
+                  <span>Tortas (Queso, Decorada, Vainilla)</span>
                 </Link>
               </li>
               <li>
                 <Link href="/catalogo?categoria=individual" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                   <ArrowRight size={12} className="text-amber-400" />
-                  <span>Ponqués en Blíster Individual</span>
+                  <span>Brazo de Reina (x 14 und)</span>
                 </Link>
               </li>
               <li>
                 <Link href="/catalogo?categoria=individual" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
                   <ArrowRight size={12} className="text-amber-400" />
-                  <span>Brownies Fudgy & Galletas de Avena</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/catalogo?categoria=dulces" className="hover:text-amber-300 transition-colors flex items-center gap-1.5">
-                  <ArrowRight size={12} className="text-amber-400" />
-                  <span>Alfajores de Arequipe & Macarons</span>
+                  <span>Mantecada Tradicional (x 10 / x 16 und)</span>
                 </Link>
               </li>
               <li>
@@ -119,7 +113,7 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2">
                 <ShieldCheck size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />
-                <span><strong>Margen para el comerciante:</strong> Precios mayoristas por volumen que impulsan tu negocio.</span>
+                <span><strong>Margen para el comerciante:</strong> Cotizaciones mayoristas por volumen que impulsan tu negocio.</span>
               </li>
               <li className="flex items-start gap-2">
                 <MapPin size={14} className="text-amber-400 flex-shrink-0 mt-0.5" />

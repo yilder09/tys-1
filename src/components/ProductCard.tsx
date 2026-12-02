@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { Star, Clock, PackageCheck, Plus, MessageCircle, Check } from "lucide-react";
-import { Producto, formatPrecio } from "@/lib/data";
+import { Producto } from "@/lib/data";
 import { useCart } from "@/context/CartContext";
 import { useState } from "react";
 
@@ -18,7 +18,7 @@ export default function ProductCard({ producto }: ProductCardProps) {
       case "tortas":
         return "🎂 Torta";
       case "individual":
-        return "📦 Individual";
+        return "📦 Porcionado";
       case "dulces":
         return "🍬 Snack";
       default:

@@ -2,39 +2,28 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PRODUCTOS_EJEMPLO, CATEGORIAS, formatPrecio, Producto } from "@/lib/data";
-import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Lock, Eye, Upload, Globe, Check, Star, Clock, PackageCheck, Sparkles, X, RefreshCw, CheckCircle2, Download, FileJson, RotateCcw } from "lucide-react";
+import { Producto } from "@/lib/data";
+import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight, Lock, Eye, Upload, Globe, Check, Star, Clock, PackageCheck, Sparkles, X, RefreshCw, CheckCircle2, Download, FileJson } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 
 const ADMIN_PASSWORD = "tortasysnaks2024";
 
-const FOTOS_PRESET_ONLINE = [
-  { nombre: "Torta de Chocolate", url: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5994?w=600&q=80", cat: "tortas" },
-  { nombre: "Torta Tres Leches", url: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80", cat: "tortas" },
-  { nombre: "Torta Frutos Rojos", url: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80", cat: "tortas" },
-  { nombre: "Torta Cítrica / Maracuyá", url: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80", cat: "tortas" },
-  { nombre: "Cheesecake Horneado", url: "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=600&q=80", cat: "tortas" },
-  { nombre: "Torta de Zanahoria", url: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600&q=80", cat: "tortas" },
-  { nombre: "Ponqué Vainilla en Blíster", url: "https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=600&q=80", cat: "individual" },
-  { nombre: "Torta Marmolada Individual", url: "https://images.unsplash.com/photo-1535141192574-5d4897c13136?w=600&q=80", cat: "individual" },
-  { nombre: "Brownie Fudgy", url: "https://images.unsplash.com/photo-1617805090820-1cf7ba5e2e49?w=600&q=80", cat: "individual" },
-  { nombre: "Galletas de Avena", url: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80", cat: "individual" },
-  { nombre: "Muffins con Chispas", url: "https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=600&q=80", cat: "individual" },
-  { nombre: "Alfajores de Arequipe", url: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80", cat: "dulces" },
-  { nombre: "Macarons Franceses", url: "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&q=80", cat: "dulces" },
-  { nombre: "Cupcakes Decorados", url: "https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?w=600&q=80", cat: "dulces" },
-  { nombre: "Donuts Glaseadas", url: "https://images.unsplash.com/photo-1551106652-a5bcf4b29ab6?w=600&q=80", cat: "dulces" },
+const FOTOS_GALERIA_LOCAL = [
+  { nombre: "Brazo de Reina", url: "/productos/brazo-de-reina.jpg", cat: "individual" },
+  { nombre: "Torta de Queso", url: "/productos/torta-de-queso.jpg", cat: "tortas" },
+  { nombre: "Torta Decorada", url: "/productos/torta-decorada.jpg", cat: "tortas" },
+  { nombre: "Mantecada", url: "/productos/mantecada.jpg", cat: "individual" },
+  { nombre: "Torta de Vainilla", url: "/productos/torta-de-vainilla.jpg", cat: "tortas" },
 ];
 
 const EMPTY_PRODUCTO: Omit<Producto, "id"> = {
   nombre: "",
   descripcion: "",
-  precio: 0,
   categoria: "tortas",
-  imagen: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5994?w=600&q=80",
+  imagen: "/productos/torta-de-vainilla.jpg",
   disponible: true,
-  destacado: false,
-  porciones: "10-12 porciones",
+  destacado: true,
+  porciones: "x 12 und",
 };
 
 export default function AdminPage() {
@@ -43,7 +32,8 @@ export default function AdminPage() {
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [errorAuth, setErrorAuth] = useState(false);
 
-  const [productos, setProductos] = useState<Producto[]>(PRODUCTOS_EJEMPLO);
+  const [productos, setProductos] = useState<Producto[]>([]);
+  const [cargando, setCargando] = useState(true);
   const [editando, setEditando] = useState<Producto | null>(null);
   const [creando, setCreando] = useState(false);
   const [form, setForm] = useState<Omit<Producto, "id">>(EMPTY_PRODUCTO);
@@ -54,39 +44,34 @@ export default function AdminPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const jsonFileInputRef = useRef<HTMLInputElement>(null);
 
-  // Cargar productos al iniciar (primero local, luego sincroniza con API del servidor si es más reciente)
   useEffect(() => {
-    let localTimestamp = 0;
     try {
-      const guardados = localStorage.getItem("tys_admin_products");
-      const ts = localStorage.getItem("tys_admin_timestamp");
-      if (ts) localTimestamp = Number(ts);
+      localStorage.removeItem("tys_admin_products");
+      localStorage.removeItem("tys_admin_timestamp");
+      const guardados = localStorage.getItem("tys_catalog_v2");
       if (guardados) {
         setProductos(JSON.parse(guardados));
+        setCargando(false);
       }
     } catch {}
 
-    // Sincronizar con el servidor para obtener los datos más recientes
-    fetch("/api/productos")
+    fetch("/api/productos", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (data?.success && Array.isArray(data.productos) && data.productos.length > 0) {
-          const serverTimestamp = Number(data.timestamp || 0);
-          if (serverTimestamp >= localTimestamp || localTimestamp === 0) {
-            setProductos(data.productos);
-            try {
-              localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
-              if (serverTimestamp > 0) {
-                localStorage.setItem("tys_admin_timestamp", String(serverTimestamp));
-              }
-            } catch {}
-          }
+        if (data?.success && Array.isArray(data.productos)) {
+          setProductos(data.productos);
+          try {
+            localStorage.setItem("tys_catalog_v2", JSON.stringify(data.productos));
+            if (data.timestamp) {
+              localStorage.setItem("tys_catalog_ts_v2", String(data.timestamp));
+            }
+          } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCargando(false));
   }, []);
 
-  // Función para comprimir imágenes del lado del cliente (evita exceder cuotas y agiliza la red)
   const comprimirImagen = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -127,16 +112,13 @@ export default function AdminPage() {
     });
   };
 
-  // Guardar en Estado + LocalStorage + API del Servidor
   const sincronizarConServidor = async (nuevos: Producto[]) => {
     const now = Date.now();
     setProductos(nuevos);
     try {
-      localStorage.setItem("tys_admin_products", JSON.stringify(nuevos));
-      localStorage.setItem("tys_admin_timestamp", String(now));
-    } catch {
-      // Ignorar
-    }
+      localStorage.setItem("tys_catalog_v2", JSON.stringify(nuevos));
+      localStorage.setItem("tys_catalog_ts_v2", String(now));
+    } catch {}
 
     setGuardandoServidor(true);
     try {
@@ -151,7 +133,7 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setMensajeExito("¡Cambios guardados en el servidor y publicados en la web con éxito!");
+        setMensajeExito("¡Cambios guardados en la base de datos y publicados en la web con éxito!");
         setTimeout(() => setMensajeExito(""), 4500);
       } else {
         setMensajeExito("Aviso: Cambios guardados localmente.");
@@ -182,7 +164,7 @@ export default function AdminPage() {
     reader.onload = (event) => {
       try {
         const parsed = JSON.parse(event.target?.result as string);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           sincronizarConServidor(parsed);
           alert(`¡Catálogo importado exitosamente con ${parsed.length} productos!`);
         } else {
@@ -194,12 +176,6 @@ export default function AdminPage() {
     };
     reader.readAsText(file);
     if (e.target) e.target.value = "";
-  };
-
-  const restablecerCatalogo = () => {
-    if (confirm("¿Estás seguro de restablecer el catálogo a los 15 productos originales de Tortas y Snak's?")) {
-      sincronizarConServidor(PRODUCTOS_EJEMPLO);
-    }
   };
 
   const handleLogin = () => {
@@ -255,7 +231,6 @@ export default function AdminPage() {
     );
   }
 
-  // ── CRUD Helpers ──
   const toggleDisponible = (id: string) => {
     const actualizados = productos.map((p) => (p.id === id ? { ...p, disponible: !p.disponible } : p));
     sincronizarConServidor(actualizados);
@@ -279,19 +254,18 @@ export default function AdminPage() {
     setForm({
       nombre: p.nombre,
       descripcion: p.descripcion,
-      precio: p.precio,
       categoria: p.categoria,
       imagen: p.imagen,
       disponible: p.disponible,
       destacado: p.destacado,
       porciones: p.porciones,
     });
-    setOrigenFoto("url");
+    setOrigenFoto("preset");
   };
 
   const guardarProducto = async () => {
     if (!form.nombre.trim()) return alert("El nombre es requerido");
-    if (form.precio <= 0) return alert("El precio debe ser mayor a 0");
+    if (!form.porciones.trim()) return alert("Las unidades / presentación son requeridas");
 
     let actualizados: Producto[];
 
@@ -326,7 +300,7 @@ export default function AdminPage() {
       try {
         const compressedBase64 = await comprimirImagen(file);
         setForm((f) => ({ ...f, imagen: compressedBase64 }));
-      } catch (err) {
+      } catch {
         alert("Error al procesar la imagen.");
       } finally {
         setSubiendoFoto(false);
@@ -337,7 +311,6 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen pt-28 sm:pt-28 bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] px-3 sm:px-6 py-6 sm:py-10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto">
-        {/* Banner de Notificación de Sincronización */}
         {mensajeExito && (
           <div className="mb-6 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 flex items-center gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
             <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
@@ -358,7 +331,7 @@ export default function AdminPage() {
               Panel de Productos TyS
             </h1>
             <p className="text-xs text-gray-500 dark:text-red-200/70 mt-1">
-              {productos.length} productos publicados y sincronizados con la web pública.
+              {cargando ? "Cargando productos..." : `${productos.length} productos publicados y sincronizados con Supabase.`}
             </p>
           </div>
 
@@ -385,19 +358,11 @@ export default function AdminPage() {
             </button>
             <button
               onClick={() => jsonFileInputRef.current?.click()}
-              title="Subir un archivo JSON previamente guardado para restaurar o cargar productos"
+              title="Subir un archivo JSON previamente guardado para cargar productos"
               className="text-xs font-bold text-gray-700 dark:text-red-200 hover:text-red-800 dark:hover:text-amber-400 px-3 py-2 rounded-2xl border border-red-200 dark:border-red-900/60 hover:bg-red-50/50 dark:hover:bg-red-950/50 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <FileJson size={13} />
               <span>Importar JSON</span>
-            </button>
-            <button
-              onClick={restablecerCatalogo}
-              title="Restablecer el catálogo a los 15 productos originales de fábrica"
-              className="text-xs font-bold text-gray-500 hover:text-red-700 px-2.5 py-2 rounded-2xl border border-gray-200 dark:border-gray-800 hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw size={12} />
-              <span className="hidden sm:inline">Restablecer</span>
             </button>
             <Link
               href="/catalogo"
@@ -441,37 +406,18 @@ export default function AdminPage() {
             </div>
 
             <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-              {/* Formulario (7 columnas) */}
               <div className="lg:col-span-7 space-y-4">
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-1.5">
-                      Nombre del Producto *
-                    </label>
-                    <input
-                      type="text"
-                      value={form.nombre}
-                      onChange={(e) => setForm({ ...form, nombre: e.target.value })}
-                      placeholder="Ej. Torta Selva Negra"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-1.5">
-                      Precio de Referencia Interno ($ COP)
-                      <span className="text-[10px] text-gray-400 font-normal block">
-                        (Uso administrativo interno. En la web pública se muestra &quot;Cotizar&quot;)
-                      </span>
-                    </label>
-                    <input
-                      type="number"
-                      value={form.precio || ""}
-                      onChange={(e) => setForm({ ...form, precio: Number(e.target.value) })}
-                      placeholder="Ej. 75000"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-1.5">
+                    Nombre del Producto *
+                  </label>
+                  <input
+                    type="text"
+                    value={form.nombre}
+                    onChange={(e) => setForm({ ...form, nombre: e.target.value })}
+                    placeholder="Ej. Brazo de Reina / Torta de Queso"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
+                  />
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
@@ -481,24 +427,24 @@ export default function AdminPage() {
                     </label>
                     <select
                       value={form.categoria}
-                      onChange={(e) => setForm({ ...form, categoria: e.target.value as any })}
+                      onChange={(e) => setForm({ ...form, categoria: e.target.value as "tortas" | "individual" | "dulces" })}
                       className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
                     >
-                      <option value="tortas">🎂 Tortas & Pasteles</option>
-                      <option value="individual">📦 Paquete Individual (Tenderos)</option>
+                      <option value="tortas">🎂 Tortas</option>
+                      <option value="individual">📦 Porcionados & Mantecadas</option>
                       <option value="dulces">🍬 Dulces & Snacks</option>
                     </select>
                   </div>
 
                   <div>
                     <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-1.5">
-                      Porciones / Presentación
+                      Unidades / Presentación *
                     </label>
                     <input
                       type="text"
                       value={form.porciones}
                       onChange={(e) => setForm({ ...form, porciones: e.target.value })}
-                      placeholder="Ej. 12-15 porciones o Paquete 80g"
+                      placeholder="Ej. x 12 und o x 14 und"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
                     />
                   </div>
@@ -512,15 +458,14 @@ export default function AdminPage() {
                     rows={3}
                     value={form.descripcion}
                     onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
-                    placeholder="Describe los ingredientes, textura, relleno o por qué es un éxito en ventas..."
+                    placeholder="Describe la textura, presentación o por qué es ideal para las tiendas..."
                     className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs sm:text-sm focus:outline-none focus:border-red-700"
                   />
                 </div>
 
-                {/* Selección y Carga de Foto */}
                 <div className="pt-2">
                   <label className="block text-xs font-bold text-gray-700 dark:text-red-200 mb-2">
-                    Fotografía del Producto (En línea o Archivo propio)
+                    Fotografía del Producto (Galería local, URL o Archivo propio)
                   </label>
 
                   <div className="flex flex-wrap gap-2 mb-3">
@@ -533,7 +478,7 @@ export default function AdminPage() {
                           : "bg-red-100/60 dark:bg-red-950/60 text-red-950 dark:text-red-200"
                       }`}
                     >
-                      Presets Listos en Línea
+                      Galería Local
                     </button>
                     <button
                       type="button"
@@ -562,11 +507,12 @@ export default function AdminPage() {
                   </div>
 
                   {origenFoto === "preset" && (
-                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 max-h-40 overflow-y-auto p-2 bg-red-50/40 dark:bg-red-950/20 rounded-2xl border border-red-100 dark:border-red-950/50">
-                      {FOTOS_PRESET_ONLINE.map((f, i) => (
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 p-2 bg-red-50/40 dark:bg-red-950/20 rounded-2xl border border-red-100 dark:border-red-950/50">
+                      {FOTOS_GALERIA_LOCAL.map((f, i) => (
                         <div
                           key={i}
                           onClick={() => setForm({ ...form, imagen: f.url })}
+                          title={f.nombre}
                           className={`relative h-16 rounded-xl overflow-hidden cursor-pointer border-2 transition-all ${
                             form.imagen === f.url
                               ? "border-red-700 scale-95 shadow-md"
@@ -584,7 +530,7 @@ export default function AdminPage() {
                       type="url"
                       value={form.imagen}
                       onChange={(e) => setForm({ ...form, imagen: e.target.value })}
-                      placeholder="https://images.unsplash.com/..."
+                      placeholder="/productos/torta-de-queso.jpg"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-red-200 dark:border-red-900/60 bg-white dark:bg-[#120305] text-xs focus:outline-none focus:border-red-700"
                     />
                   )}
@@ -669,7 +615,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              {/* Preview en Vivo (5 columnas) */}
+              {/* Preview en Vivo */}
               <div className="lg:col-span-5 bg-red-50/40 dark:bg-red-950/20 p-4 sm:p-6 rounded-3xl border border-red-100 dark:border-red-900/40">
                 <div className="flex items-center gap-2 mb-3">
                   <Sparkles size={16} className="text-amber-500" />
@@ -678,11 +624,10 @@ export default function AdminPage() {
                   </span>
                 </div>
 
-                {/* Tarjeta Replicada del Catálogo */}
                 <div className="bg-[#fffdfc] dark:bg-[#1a0508] rounded-3xl overflow-hidden shadow-lg border border-red-200/80 dark:border-red-900/60">
                   <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-red-100/50 dark:bg-red-950/40">
                     <Image
-                      src={form.imagen || FOTOS_PRESET_ONLINE[0].url}
+                      src={form.imagen || FOTOS_GALERIA_LOCAL[0].url}
                       alt={form.nombre || "Preview"}
                       fill
                       className="object-cover"
@@ -694,14 +639,14 @@ export default function AdminPage() {
                       </span>
                     )}
                     <span className="absolute top-2.5 right-2.5 bg-[#fffdfc]/95 dark:bg-[#120305]/90 backdrop-blur-md text-red-950 dark:text-red-200 text-[10px] font-bold px-2 py-0.5 rounded-full border border-red-100/60">
-                      {form.categoria === "tortas" ? "🎂 Torta" : form.categoria === "individual" ? "📦 Individual" : "🍬 Snack"}
+                      {form.categoria === "tortas" ? "🎂 Torta" : form.categoria === "individual" ? "📦 Porcionado" : "🍬 Snack"}
                     </span>
                   </div>
 
                   <div className="p-4">
                     <div className="flex items-baseline justify-between gap-2 mb-1">
                       <h4 className="font-extrabold text-sm text-gray-900 dark:text-white line-clamp-1">
-                        {form.nombre || "Nombre de la Torta o Ponqué"}
+                        {form.nombre || "Nombre del Producto"}
                       </h4>
                       <span className="text-[11px] font-bold text-red-800 dark:text-amber-400 bg-red-100/70 dark:bg-red-950/70 px-2 py-0.5 rounded-full whitespace-nowrap">
                         Cotizar
@@ -709,13 +654,13 @@ export default function AdminPage() {
                     </div>
 
                     <p className="text-xs text-gray-600 dark:text-red-200/80 mb-3 line-clamp-2">
-                      {form.descripcion || "Aquí se verá la descripción de tu delicioso producto..."}
+                      {form.descripcion || "Aquí se verá la descripción de tu producto..."}
                     </p>
 
                     <div className="flex items-center justify-between py-1.5 border-t border-b border-red-100/60 dark:border-red-950/60 mb-3 text-[10px] text-gray-500 dark:text-gray-400">
                       <span className="flex items-center gap-1 text-red-900 dark:text-amber-300 font-semibold">
                         <PackageCheck size={12} />
-                        {form.porciones || "Porciones"}
+                        {form.porciones || "Unidades"}
                       </span>
                       <span className="flex items-center gap-1">
                         <Clock size={11} /> Entrega fresca
@@ -765,13 +710,12 @@ export default function AdminPage() {
               <div className="p-4 sm:p-5">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h4 className="font-extrabold text-sm text-gray-900 dark:text-white line-clamp-1">{p.nombre}</h4>
-                  <span className="text-[10px] font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800/80 px-2 py-0.5 rounded-md whitespace-nowrap" title="Precio de referencia interno">
-                    Ref: {formatPrecio(p.precio)}
+                  <span className="text-[10px] font-bold text-red-800 dark:text-amber-400 bg-red-100/70 dark:bg-red-950/70 px-2 py-0.5 rounded-md whitespace-nowrap">
+                    {p.porciones}
                   </span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-red-200/70 mb-3 line-clamp-1">{p.porciones}</p>
+                <p className="text-xs text-gray-500 dark:text-red-200/70 mb-3 line-clamp-2">{p.descripcion}</p>
 
-                {/* Acciones */}
                 <div className="flex items-center justify-between gap-2 pt-3 border-t border-red-100/60 dark:border-red-950/60 text-xs">
                   <button
                     onClick={() => toggleDisponible(p.id)}

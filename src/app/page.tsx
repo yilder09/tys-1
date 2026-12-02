@@ -1,43 +1,42 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowRight, Star, Heart, Truck, ShieldCheck, Flame, Sparkles, Award } from "lucide-react";
-import { PRODUCTOS_EJEMPLO, CATEGORIAS, Producto } from "@/lib/data";
+import { ArrowRight, Truck, ShieldCheck, Flame, Award } from "lucide-react";
+import { Producto } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 
 export default function Home() {
-  const [productos, setProductos] = useState<Producto[]>(PRODUCTOS_EJEMPLO);
+  const [productos, setProductos] = useState<Producto[]>([]);
+  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    // 1. Carga inicial rápida desde caché local
-    let localTimestamp = 0;
+    // Limpiar caché antigua para evitar mostrar productos o precios anteriores en móviles
     try {
-      const saved = localStorage.getItem("tys_admin_products");
-      const ts = localStorage.getItem("tys_admin_timestamp");
-      if (ts) localTimestamp = Number(ts);
+      localStorage.removeItem("tys_admin_products");
+      localStorage.removeItem("tys_admin_timestamp");
+      const saved = localStorage.getItem("tys_catalog_v2");
       if (saved) {
         setProductos(JSON.parse(saved));
+        setCargando(false);
       }
     } catch {}
 
-    // 2. Sincronización en segundo plano con la API del servidor (para cualquier visitante)
-    fetch("/api/productos")
+    // Sincronización en tiempo real con la base de datos (Supabase / API)
+    fetch("/api/productos", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (data?.success && Array.isArray(data.productos) && data.productos.length > 0) {
-          const serverTimestamp = Number(data.timestamp || 0);
-          if (serverTimestamp >= localTimestamp || localTimestamp === 0) {
-            setProductos(data.productos);
-            try {
-              localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
-              if (serverTimestamp > 0) {
-                localStorage.setItem("tys_admin_timestamp", String(serverTimestamp));
-              }
-            } catch {}
-          }
+        if (data?.success && Array.isArray(data.productos)) {
+          setProductos(data.productos);
+          try {
+            localStorage.setItem("tys_catalog_v2", JSON.stringify(data.productos));
+            if (data.timestamp) {
+              localStorage.setItem("tys_catalog_ts_v2", String(data.timestamp));
+            }
+          } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCargando(false));
   }, []);
 
   const destacados = productos.filter((p) => p.destacado);
@@ -45,26 +44,26 @@ export default function Home() {
   const lineasProducto = [
     {
       id: "tortas",
-      titulo: "Tortas & Pasteles",
+      titulo: "Tortas Artesanales",
       emoji: "🎂",
-      desc: "Tortas artesanales para eventos, cumpleaños y celebraciones. Chocolate Belga, Tres Leches, Genovesa y Maracuyá.",
+      desc: "Torta de Queso (x 12 und), Torta Decorada (x 14 und) y Torta de Vainilla (x 12 und), ideales para vitrina y celebraciones.",
       href: "/catalogo?categoria=tortas",
       color: "from-red-950 to-red-800",
     },
     {
       id: "individual",
-      titulo: "Paquete Individual",
+      titulo: "Porcionados & Mantecadas",
       emoji: "📦",
-      desc: "Ponqués caseros, tortas en blíster y brownies con empaque hermético listos para exhibir en el mostrador de tu tienda.",
+      desc: "Brazo de Reina (x 14 und) y Mantecada tradicional (x 10 o x 16 und) pensadas para alta rotación tienda a tienda.",
       href: "/catalogo?categoria=individual",
       color: "from-red-900 to-red-700",
     },
     {
       id: "dulces",
-      titulo: "Dulces & Snacks",
-      emoji: "🍬",
-      desc: "Alfajores de arequipe tradicional, macarons franceses, cupcakes y donas para surtir con calidad garantizada.",
-      href: "/catalogo?categoria=dulces",
+      titulo: "Distribución Directa",
+      emoji: "🚚",
+      desc: "Rutas periódicas sin intermediarios en Mosquera y Sabana de Bogotá con reposición fresca garantizada.",
+      href: "/nosotros",
       color: "from-red-800 to-amber-700",
     },
   ];
@@ -73,13 +72,11 @@ export default function Home() {
     <div className="min-h-screen bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] transition-colors duration-300">
       {/* ── HERO IMPONENTE ROJO TyS (ESPACIADO PERFECTO CON NAVBAR) ── */}
       <section className="relative min-h-[85vh] sm:min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-red-950 via-[#700b1a] to-red-900 dark:from-[#110103] dark:via-[#42040c] dark:to-[#1f0206] text-white pt-32 sm:pt-32 pb-16 sm:pb-20 px-4">
-        {/* Glows y elementos decorativos de fondo */}
         <div className="absolute top-10 left-10 w-72 sm:w-96 h-72 sm:h-96 bg-red-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-blob pointer-events-none" />
         <div className="absolute bottom-10 right-10 w-72 sm:w-96 h-72 sm:h-96 bg-amber-500 rounded-full mix-blend-screen filter blur-3xl opacity-15 animate-blob animation-delay-2000 pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(#ffffff0a_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
 
         <div className="relative z-10 text-center max-w-4xl mx-auto w-full">
-          {/* Badge de trayectoria con Andrés Suárez */}
           <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-amber-300 mb-6 sm:mb-8 shadow-inner max-w-full text-center">
             <Flame size={13} className="text-amber-400 flex-shrink-0" />
             <span className="truncate sm:whitespace-normal">Tortas y Snak&apos;s • Andrés Suárez • Desde 2010</span>
@@ -93,7 +90,7 @@ export default function Home() {
           </h1>
 
           <p className="text-xs sm:text-base md:text-lg text-red-100/90 mb-8 sm:mb-10 max-w-2xl mx-auto leading-relaxed font-medium px-2">
-            Abastecemos tiendas, minimercados y hogares con lo mejor en <strong>tortas artesanales, paquetes individuales de alta rotación y repostería tradicional</strong> con entregas periódicas directas.
+            Abastecemos tiendas, minimercados y hogares con lo mejor en <strong>tortas artesanales, mantecadas y brazo de reina</strong> con entregas periódicas directas.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center w-full max-w-md mx-auto sm:max-w-none">
@@ -104,7 +101,7 @@ export default function Home() {
               Explorar Catálogo <ArrowRight size={17} />
             </Link>
             <a
-              href="https://wa.me/573123162831?text=Hola%20Tortas%20y%20Snak's!%20Me%20gustar%C3%ADa%20recibir%20el%20cat%C3%A1logo%20y%20precios%20para%20distribuci%C3%B3n"
+              href="https://wa.me/573123162831?text=Hola%20Tortas%20y%20Snak's!%20Me%20gustar%C3%ADa%20solicitar%20el%20cat%C3%A1logo%20y%20cotizaci%C3%B3n%20para%20distribuci%C3%B3n"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-bold px-6 sm:px-8 py-3.5 sm:py-4 rounded-full text-sm sm:text-base border border-white/25 transition-all active:scale-98"
@@ -113,7 +110,6 @@ export default function Home() {
             </a>
           </div>
 
-          {/* Stats Bar */}
           <div className="mt-10 sm:mt-16 grid grid-cols-3 gap-2 sm:gap-4 max-w-lg mx-auto bg-black/25 backdrop-blur-md border border-white/10 rounded-2xl p-3 sm:p-4">
             <div className="text-center">
               <div className="text-xl sm:text-3xl font-black text-amber-300">+14 Años</div>
@@ -130,11 +126,10 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Suave degradado inferior adaptado a modo claro y oscuro */}
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#fbf5f2] dark:from-[#0f0305] to-transparent pointer-events-none" />
       </section>
 
-      {/* ── LÍNEAS DE PRODUCTO (ESPACIADO LIMPIO EN MÓVIL) ── */}
+      {/* ── LÍNEAS DE PRODUCTO ── */}
       <section className="py-12 sm:py-20 px-4 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
           <span className="text-red-800 dark:text-amber-400 font-extrabold text-xs uppercase tracking-widest">
@@ -144,7 +139,7 @@ export default function Home() {
             Líneas de Repostería y Snacks
           </h2>
           <p className="text-gray-600 dark:text-red-200/80 text-xs sm:text-sm mt-2 sm:mt-3 leading-relaxed px-2">
-            Diseñadas tanto para el consumo familiar como para el tendero que busca alta rotación, empaque higiénico y excelente margen de ganancia.
+            Diseñadas tanto para el consumo familiar como para el tendero que busca alta rotación, frescura y excelente margen de ganancia.
           </p>
         </div>
 
@@ -186,7 +181,7 @@ export default function Home() {
                 Recomendados TyS
               </span>
               <h2 className="text-2xl sm:text-3xl font-black text-gray-950 dark:text-white mt-1">
-                Productos Estrella de la Semana
+                Nuestros Productos Estrella
               </h2>
             </div>
             <Link
@@ -198,11 +193,19 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-            {destacados.map((producto) => (
-              <ProductCard key={producto.id} producto={producto} />
-            ))}
-          </div>
+          {cargando && destacados.length === 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-80 rounded-3xl bg-red-100/40 dark:bg-red-950/30 animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {destacados.map((producto) => (
+                <ProductCard key={producto.id} producto={producto} />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -217,7 +220,7 @@ export default function Home() {
               ¿Tienes una Tienda, Panadería o Cafetería?
             </h2>
             <p className="text-xs sm:text-base text-red-100/90 mb-6 sm:mb-8 leading-relaxed">
-              Don Andrés Suárez y su equipo te ofrecen rutas de entrega semanales directas en Mosquera y Bogotá, precios preferenciales por docena, producto siempre fresco y reposición garantizada.
+              Don Andrés Suárez y su equipo te ofrecen rutas de entrega semanales directas en Mosquera y Bogotá, atención preferencial para comercios, producto siempre fresco y reposición garantizada.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -227,7 +230,7 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-3 bg-white/5 backdrop-blur-sm p-3.5 rounded-2xl border border-white/10">
                 <ShieldCheck size={20} className="text-amber-400 flex-shrink-0" />
-                <span className="text-xs font-bold">Empaque hermético higiénico</span>
+                <span className="text-xs font-bold">Calidad y frescura diaria</span>
               </div>
               <div className="flex items-center gap-3 bg-white/5 backdrop-blur-sm p-3.5 rounded-2xl border border-white/10">
                 <Award size={20} className="text-amber-400 flex-shrink-0" />
@@ -236,7 +239,7 @@ export default function Home() {
             </div>
 
             <a
-              href="https://wa.me/573123162831?text=Hola%20Andr%C3%A9s!%20Tengo%20un%20negocio%20y%20deseo%20conocer%20precios%20de%20distribuci%C3%B3n"
+              href="https://wa.me/573123162831?text=Hola%20Andr%C3%A9s!%20Tengo%20un%20negocio%20y%20deseo%20cotizar%20productos%20para%20distribuci%C3%B3n"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-red-950 font-black px-6 sm:px-8 py-3.5 rounded-full text-xs sm:text-sm shadow-xl transition-all transform hover:-translate-y-0.5 active:scale-98"

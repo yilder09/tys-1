@@ -14,10 +14,10 @@ function waLink(texto: string) {
 }
 
 const SUGERENCIAS_INICIALES = [
-  "🎂 Tortas para eventos",
-  "📦 Paquetes para mi tienda",
+  "🎂 Tortas disponibles",
+  "📦 Mantecada y Brazo de Reina",
   "🚚 ¿Cómo funciona la ruta?",
-  "🍰 Sabores de tortas",
+  "🍰 Ver catálogo actual",
   "📋 Solicitar cotización",
 ];
 

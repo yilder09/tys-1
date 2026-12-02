@@ -55,7 +55,7 @@ export default function NosotrosPage() {
               En el año <strong>2010</strong>, de la mano de su fundador <strong>Andrés Suárez</strong>, nació <strong>Tortas y Snak&apos;s</strong> con un propósito claro: eliminar las barreras de intermediación y llevar productos de repostería artesanal y snacks de alta demanda directamente hasta las puertas de las tiendas de barrio y minimercados.
             </p>
             <p className="text-gray-600 dark:text-red-200/70 leading-relaxed text-sm mb-6">
-              A lo largo de más de una década, consolidamos una oferta comercial sólida y rentable: <strong>tortas completas artesanales</strong> para fechas especiales y una selecta línea de <strong>paquetes individuales sellados herméticamente</strong> (ponqués, galletas, brownies), garantizando siempre frescura, excelente margen de ganancia y entregas periódicas confiables.
+              A lo largo de más de una década, consolidamos una oferta comercial sólida y rentable: <strong>tortas artesanales</strong> (queso, vainilla y decoradas) y una selecta línea de <strong>porcionados tradicionales</strong> (brazo de reina y mantecadas), garantizando siempre frescura, excelente margen de ganancia y entregas periódicas confiables.
             </p>
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-red-100/60 dark:border-red-950/60">

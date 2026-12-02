@@ -2,7 +2,7 @@
 import { useState, useMemo, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { PRODUCTOS_EJEMPLO, CATEGORIAS, Producto } from "@/lib/data";
+import { CATEGORIAS, Producto } from "@/lib/data";
 import ProductCard from "@/components/ProductCard";
 
 function CatalogoContent() {
@@ -11,38 +11,35 @@ function CatalogoContent() {
 
   const [search, setSearch] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState("todos");
-  const [productos, setProductos] = useState<Producto[]>(PRODUCTOS_EJEMPLO);
+  const [productos, setProductos] = useState<Producto[]>([]);
+  const [cargando, setCargando] = useState(true);
 
   useEffect(() => {
-    // 1. Carga inicial rápida desde caché
-    let localTimestamp = 0;
     try {
-      const saved = localStorage.getItem("tys_admin_products");
-      const ts = localStorage.getItem("tys_admin_timestamp");
-      if (ts) localTimestamp = Number(ts);
+      localStorage.removeItem("tys_admin_products");
+      localStorage.removeItem("tys_admin_timestamp");
+      const saved = localStorage.getItem("tys_catalog_v2");
       if (saved) {
         setProductos(JSON.parse(saved));
+        setCargando(false);
       }
     } catch {}
 
-    // 2. Sincronización en segundo plano con la API del servidor
-    fetch("/api/productos")
+    fetch("/api/productos", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => {
-        if (data?.success && Array.isArray(data.productos) && data.productos.length > 0) {
-          const serverTimestamp = Number(data.timestamp || 0);
-          if (serverTimestamp >= localTimestamp || localTimestamp === 0) {
-            setProductos(data.productos);
-            try {
-              localStorage.setItem("tys_admin_products", JSON.stringify(data.productos));
-              if (serverTimestamp > 0) {
-                localStorage.setItem("tys_admin_timestamp", String(serverTimestamp));
-              }
-            } catch {}
-          }
+        if (data?.success && Array.isArray(data.productos)) {
+          setProductos(data.productos);
+          try {
+            localStorage.setItem("tys_catalog_v2", JSON.stringify(data.productos));
+            if (data.timestamp) {
+              localStorage.setItem("tys_catalog_ts_v2", String(data.timestamp));
+            }
+          } catch {}
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setCargando(false));
   }, []);
 
   useEffect(() => {
@@ -57,7 +54,8 @@ function CatalogoContent() {
     return productos.filter((p) => {
       const matchSearch =
         p.nombre.toLowerCase().includes(search.toLowerCase()) ||
-        p.descripcion.toLowerCase().includes(search.toLowerCase());
+        p.descripcion.toLowerCase().includes(search.toLowerCase()) ||
+        p.porciones.toLowerCase().includes(search.toLowerCase());
       const matchCategoria =
         categoriaActiva === "todos" || p.categoria === categoriaActiva;
       return matchSearch && matchCategoria;
@@ -66,10 +64,10 @@ function CatalogoContent() {
 
   return (
     <div className="min-h-screen pt-28 sm:pt-28 bg-[#fbf5f2] dark:bg-[#0f0305] text-[#1c0608] dark:text-[#fde8e8] transition-colors duration-300">
-      {/* ── HEADER ROJO IMPONENTE CON TRANSICIÓN SUAVE (RESPONSIVE MÓVIL) ── */}
+      {/* ── HEADER ROJO IMPONENTE CON TRANSICIÓN SUAVE ── */}
       <div className="relative bg-gradient-to-br from-red-950 via-red-900 to-red-800 dark:from-[#110103] dark:via-[#42040c] dark:to-[#1f0206] py-12 sm:py-16 px-4 text-center text-white overflow-hidden shadow-lg">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-        
+
         <div className="relative max-w-3xl mx-auto">
           <span className="inline-block bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 text-[10px] sm:text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-wider mb-3 sm:mb-4">
             Tortas y Snak&apos;s • Andrés Suárez
@@ -78,16 +76,15 @@ function CatalogoContent() {
             Catálogo Oficial de Repostería 🎂
           </h1>
           <p className="text-red-100/90 text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed px-2">
-            Explora todas nuestras variedades artesanales de tortas, ponqués en empaque individual y delicias listas para distribución y eventos.
+            Explora nuestras variedades artesanales de tortas, mantecadas y brazo de reina listas para distribución tienda a tienda y eventos.
           </p>
         </div>
 
-        {/* Degradado suave al pie del banner */}
         <div className="absolute bottom-0 left-0 right-0 h-12 sm:h-14 bg-gradient-to-t from-[#fbf5f2] dark:from-[#0f0305] to-transparent pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-10">
-        {/* Barra de búsqueda limpia */}
+        {/* Barra de búsqueda */}
         <div className="max-w-2xl mx-auto mb-6 sm:mb-8">
           <div className="relative">
             <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-red-700 dark:text-red-400" />
@@ -95,13 +92,13 @@ function CatalogoContent() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar torta, ponqué, sabor o presentación..."
+              placeholder="Buscar torta, mantecada, brazo de reina o presentación..."
               className="w-full pl-11 pr-4 py-3 sm:py-3.5 rounded-2xl border border-red-200/80 dark:border-red-900/60 bg-[#fffdfc] dark:bg-[#1a0508] dark:text-white focus:outline-none focus:ring-2 focus:ring-red-700 focus:border-red-700 transition-all text-xs sm:text-sm shadow-xs"
             />
           </div>
         </div>
 
-        {/* Pestañas de categorías con desplazamiento horizontal táctil suave */}
+        {/* Pestañas de categorías */}
         <div className="flex gap-2 sm:gap-2.5 overflow-x-auto pb-2 mb-6 sm:mb-8 justify-start sm:justify-center no-scrollbar px-1">
           {CATEGORIAS.map((cat) => (
             <button
@@ -140,8 +137,14 @@ function CatalogoContent() {
           )}
         </div>
 
-        {/* Cuadrícula de productos espaciosa */}
-        {productosFiltrados.length > 0 ? (
+        {/* Cuadrícula de productos */}
+        {cargando && productos.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <div key={n} className="h-80 rounded-3xl bg-red-100/40 dark:bg-red-950/30 animate-pulse" />
+            ))}
+          </div>
+        ) : productosFiltrados.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {productosFiltrados.map((producto) => (
               <ProductCard key={producto.id} producto={producto} />

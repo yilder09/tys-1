@@ -1,167 +1,52 @@
 [
   {
-    "id": "t1",
-    "nombre": "Torta de Chocolate Belga",
-    "descripcion": "Capas de bizcocho húmedo de chocolate belga, rellena con ganache y crema de chocolate semiamargo.",
-    "precio": 85000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1606890737304-57a1ca8a5994?w=600&q=80",
-    "disponible": true,
-    "destacado": true,
-    "porciones": "12-15 porciones"
-  },
-  {
-    "id": "t2",
-    "nombre": "Torta Tres Leches Tradicional",
-    "descripcion": "Esponjoso bizcocho empapado en el secreto de tres leches de la casa, coronado con crema chantilly y canela.",
-    "precio": 70000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80",
-    "disponible": true,
-    "destacado": true,
-    "porciones": "10-12 porciones"
-  },
-  {
-    "id": "t3",
-    "nombre": "Torta Genovesa de Frutos Rojos",
-    "descripcion": "Base suave y esponjosa humedecida en almíbar fino, rellena de compota de moras, fresas y arándanos frescos.",
-    "precio": 90000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "12-14 porciones"
-  },
-  {
-    "id": "t4",
-    "nombre": "Torta Maracuyá Especial",
-    "descripcion": "Equilibrio cítrico perfecto con crema pastelera de maracuyá natural y glaseado brillante.",
-    "precio": 78000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80",
-    "disponible": true,
-    "destacado": true,
-    "porciones": "10-12 porciones"
-  },
-  {
-    "id": "t5",
-    "nombre": "Cheesecake de Frutos Rojos",
-    "descripcion": "Cremoso cheesecake horneado sobre base crujiente de galleta dorada y coulis artesanal de frutos del bosque.",
-    "precio": 82000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "10-12 porciones"
-  },
-  {
-    "id": "t6",
-    "nombre": "Torta de Zanahoria con Nuez",
-    "descripcion": "Esponjosa masa especiada con canela y nueces crujientes, cubierta de suave frosting de queso crema.",
-    "precio": 72000,
-    "categoria": "tortas",
-    "imagen": "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "10-12 porciones"
-  },
-  {
-    "id": "i1",
-    "nombre": "Ponqué Casero en Blíster (Individual)",
-    "descripcion": "Clásico ponqué esponjoso con toques de vainilla o naranja, empacado herméticamente para vitrina y mostrador.",
-    "precio": 2500,
+    "id": "brazo-reina-14",
+    "nombre": "Brazo de Reina",
+    "descripcion": "Suave bizcocho enrollado artesanalmente con relleno tradicional y cobertura dulce tradicional, listo para exhibición y distribución tienda a tienda.",
     "categoria": "individual",
-    "imagen": "https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=600&q=80",
+    "imagen": "/productos/brazo-de-reina.jpg",
     "disponible": true,
     "destacado": true,
-    "porciones": "Paquete 80g"
+    "porciones": "x 14 und"
   },
   {
-    "id": "i2",
-    "nombre": "Torta Marmolada Individual",
-    "descripcion": "Mezcla perfecta de masa de vainilla y chocolate en porción sellada lista para el consumo de tienda.",
-    "precio": 2800,
+    "id": "torta-queso-12",
+    "nombre": "Torta de Queso",
+    "descripcion": "Cremosa y esponjosa torta de queso horneada con textura suave, ideal para vitrina de panaderías, cafeterías y tiendas.",
+    "categoria": "tortas",
+    "imagen": "/productos/torta-de-queso.jpg",
+    "disponible": true,
+    "destacado": true,
+    "porciones": "x 12 und"
+  },
+  {
+    "id": "torta-decorada-14",
+    "nombre": "Torta Decorada",
+    "descripcion": "Torta artesanal cubierta con arequipe brillante y toppings surtidos de chocolate, grageas, galleta y maní triturado.",
+    "categoria": "tortas",
+    "imagen": "/productos/torta-decorada.jpg",
+    "disponible": true,
+    "destacado": true,
+    "porciones": "x 14 und"
+  },
+  {
+    "id": "mantecada-10-16",
+    "nombre": "Mantecada",
+    "descripcion": "Mantecada tradicional colombiana de miga dorada, suave y aromática, horneada diariamente para distribución tienda a tienda.",
     "categoria": "individual",
-    "imagen": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80",
+    "imagen": "/productos/mantecada.jpg",
     "disponible": true,
     "destacado": true,
-    "porciones": "Paquete 90g"
+    "porciones": "x 10 o x 16 und"
   },
   {
-    "id": "i3",
-    "nombre": "Brownie Artesanal Melcochudo",
-    "descripcion": "Rico brownie de chocolate oscuro con textura fudgy melcochuda y nueces trituradas en empaque individual.",
-    "precio": 3500,
-    "categoria": "individual",
-    "imagen": "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600&q=80",
+    "id": "torta-vainilla-12",
+    "nombre": "Torta de Vainilla",
+    "descripcion": "Clásica torta esponjosa de vainilla con corteza dorada, perfecta para porcionar en mostrador, cafeterías y eventos.",
+    "categoria": "tortas",
+    "imagen": "/productos/torta-de-vainilla.jpg",
     "disponible": true,
     "destacado": true,
-    "porciones": "Paquete 75g"
-  },
-  {
-    "id": "i4",
-    "nombre": "Galletón de Avena y Pasas",
-    "descripcion": "Galleta rústica horneada a fuego lento con avena en hojuelas, pasas y un toque de canela.",
-    "precio": 2200,
-    "categoria": "individual",
-    "imagen": "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "Paquete 65g"
-  },
-  {
-    "id": "i5",
-    "nombre": "Muffin de Vainilla con Chispas",
-    "descripcion": "Muffin esponjoso coronado con gotas de chocolate semiamargo, ideal para el café de la tarde.",
-    "precio": 3000,
-    "categoria": "individual",
-    "imagen": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "Paquete 85g"
-  },
-  {
-    "id": "d1",
-    "nombre": "Caja de Alfajores de Arequipe (x6)",
-    "descripcion": "Finas tapas de maicena que se deshacen en la boca, rellenas de abundante arequipe casero y coco rallado.",
-    "precio": 22000,
-    "categoria": "dulces",
-    "imagen": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80",
-    "disponible": true,
-    "destacado": true,
-    "porciones": "Caja x6 unid."
-  },
-  {
-    "id": "d2",
-    "nombre": "Macarons Franceses Surtidos (x12)",
-    "descripcion": "Delicados bocados parisinos en sabores: pistacho, frambuesa, chocolate, limón y vainilla.",
-    "precio": 48000,
-    "categoria": "dulces",
-    "imagen": "https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "Caja x12 unid."
-  },
-  {
-    "id": "d3",
-    "nombre": "Box de Cupcakes Decorados (x6)",
-    "descripcion": "Cupcakes de red velvet y vainilla decorados con buttercream artesanal y sprinkles festivos.",
-    "precio": 36000,
-    "categoria": "dulces",
-    "imagen": "https://images.unsplash.com/photo-1587668178277-295251f900ce?w=600&q=80",
-    "disponible": true,
-    "destacado": false,
-    "porciones": "Caja x6 unid."
-  },
-  {
-    "id": "d4",
-    "nombre": "Donas Glaseadas Artesanales (x12)",
-    "descripcion": "Docena de donas esponjosas con cobertura de chocolate, glaseado clásico y frutos rojos.",
-    "precio": 40000,
-    "categoria": "dulces",
-    "imagen": "https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?w=600&q=80",
-    "disponible": true,
-    "destacado": true,
-    "porciones": "Caja x12 unid."
+    "porciones": "x 12 und"
   }
 ]

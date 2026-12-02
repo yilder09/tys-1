@@ -1,93 +1,114 @@
 import { NextRequest, NextResponse } from "next/server";
-import { PRODUCTOS_EJEMPLO } from "@/lib/data";
+import { Producto } from "@/lib/data";
+import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import fs from "fs";
+import path from "path";
 
 interface ChatMessage {
   role: "user" | "bot" | "model";
   text: string;
 }
 
-const WA_NUMBER = "573123162831";
+async function getCatalogoActual(): Promise<Producto[]> {
+  if (isSupabaseConfigured() && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("productos")
+        .select("id, nombre, descripcion, categoria, imagen, disponible, destacado, porciones");
+      if (!error && data && data.length > 0) {
+        return data as Producto[];
+      }
+    } catch {}
+  }
 
-function buildSystemPrompt() {
-  const listaProductos = PRODUCTOS_EJEMPLO.map(
-    (p) => `- [${p.categoria.toUpperCase()}] ${p.nombre} (${p.porciones}): ${p.descripcion}`
-  ).join("\n");
+  try {
+    const dbPath = path.join(process.cwd(), "src", "data", "productos-db.json");
+    if (fs.existsSync(dbPath)) {
+      const raw = fs.readFileSync(dbPath, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed as Producto[];
+    }
+  } catch {}
+
+  return [];
+}
+
+function buildSystemPrompt(productos: Producto[]) {
+  const listaProductos = productos
+    .map((p) => `- [${p.categoria.toUpperCase()}] ${p.nombre} (${p.porciones}): ${p.descripcion}`)
+    .join("\n");
 
   return `Eres "Torti", el asistente comercial virtual e inteligente de "Tortas y Snak's" (TyS).
-Fundada en 2010 por Andrés Suárez en Colombia, TyS cuenta con más de 14 años de experiencia en la distribución directa TIENDA A TIENDA de repostería artesanal, tortas y paquetes individuales sellados, además de pedidos para eventos y celebraciones.
+Fundada en 2010 por Andrés Suárez en Colombia, TyS cuenta con más de 14 años de experiencia en la distribución directa TIENDA A TIENDA de repostería artesanal.
 
 Tu personalidad:
-- Eres amable, dinámico, conversador, persuasivo y experto en repostería y atención a comerciantes.
-- NO respondas siempre con el mismo texto rígido. Responde específicamente a lo que el usuario pregunta con naturalidad, calidez y precisión.
-- Si te piden una recomendación (ej. para un cumpleaños, para una tienda de barrio, para un refrigerio de 20 personas), haz sugerencias concretas con productos del catálogo de repostería y explica por qué.
-- Si preguntan precios, sé honesto: explica que manejamos precios muy competitivos tanto al por menor como precios especiales mayoristas para tenderos por volumen, y ofréceles enviar la lista por WhatsApp.
-- Cuando sea oportuno, invita a cerrar el pedido o coordinar la visita a través del WhatsApp (+57 312 316 2831).
+- Eres amable, dinámico, conversador, persuasivo y experto en atención a comerciantes y clientes.
+- NO publiques precios numéricos ni inventes valores. Explica que los valores y descuentos por volumen se cotizan directamente por WhatsApp (+57 312 316 2831).
+- Responde únicamente con los productos reales disponibles en nuestro catálogo actual.
 
-NUESTRO CATÁLOGO DE PRODUCTOS:
+NUESTRO CATÁLOGO ACTUAL:
 ${listaProductos}
-
-LÍNEAS DE NEGOCIO:
-1. TORTAS & PASTELES: Chocolate Belga (12-15 porciones), Tres Leches (10-12 porciones), Genovesa de Frutos Rojos (12-14 porciones), Maracuyá (10-12 porciones), Cheesecake, Zanahoria con Nuez. Pedidos con 2 a 3 días de anticipación.
-2. PAQUETE INDIVIDUAL: Ponqués caseros 80g, Torta marmolada 90g, Brownies fudgy 75g, Galletas de avena, Muffins con chispas. Empaque sellado herméticamente, excelente vida útil y rotación en mostrador de tiendas.
-3. DULCES & SNACKS: Alfajores de arequipe x6, Macarons x12, Cupcakes x6, Donuts x12.
-4. DISTRIBUCIÓN TIENDA A TIENDA: Rutas periódicas directas al local comercial lideradas por Andrés Suárez y equipo, sin intermediarios, con producto fresco garantizado.
 
 Reglas de respuesta:
 - Habla en español cálido colombiano profesional.
 - Usa formato Markdown legible con negritas y emojis pertinentes.
-- Mantén las respuestas fluidas, concisas y sin sermones largos.`;
+- Mantén las respuestas fluidas y concisas.`;
 }
 
-// ── Motor Conversacional Inteligente ──
-function motorLocalAvanzado(mensaje: string, historial: ChatMessage[] = []): string {
+function motorLocalAvanzado(mensaje: string, productos: Producto[]): string {
   const m = mensaje.toLowerCase().trim();
 
-  // 1. Recomendaciones para eventos o número de personas
-  const matchPersonas = m.match(/(\d+)\s*(personas|invitados|amigos|porciones|niños|platos)/);
-  if (matchPersonas || m.includes("evento") || m.includes("fiesta") || m.includes("reunion") || m.includes("reunión") || m.includes("cumpleaños")) {
-    const cant = matchPersonas ? parseInt(matchPersonas[1]) : 15;
-    if (cant <= 12) {
-      return `¡Para un grupo de alrededor de **${cant} personas** te recomiendo:\n\n🎂 **Torta Tres Leches Tradicional** o **Torta Maracuyá Especial** (rinden 10 a 12 porciones generosas).\n🧁 Si quieres algo más práctico para no picar torta, una caja de **Cupcakes Red Velvet** o **Donuts Glaseadas** funciona increíble.\n\n¿Tienes alguna fecha en mente? Las tortas las preparamos frescas con 2 días de anticipación.`;
-    } else if (cant <= 25) {
-      return `¡Para un evento de unas **${cant} personas** la combinación ideal es:\n\n🎂 Una **Torta de Chocolate Belga** (rinde hasta 15 porciones)\n🍬 Más una caja de **Alfajores de Arequipe** (x6) o **Brownies Individuales** para complementar la mesa dulce.\n\n¿Es para un cumpleaños o celebración familiar? Te podemos coordinar la entrega directamente por WhatsApp al **312 316 2831** 📱`;
-    } else {
-      return `¡Para un grupo grande de **${cant} personas** lo más rentable y práctico es surtir con:\n\n🎂 2 Tortas artesanales de diferentes sabores (ej. Chocolate Belga + Genovesa de Frutos Rojos)\n📦 O nuestra línea de **Paquetes Individuales** (ponqués y brownies en empaque sellado), que son súper higiénicos y fáciles de repartir sin platos ni cuchillos.\n\n¿Te gustaría que te preparemos una cotización para esa cantidad por WhatsApp?`;
+  // 1. Consulta sobre sabores o catálogo completo
+  if (m.includes("sabor") || m.includes("tienen") || m.includes("productos") || m.includes("catalogo") || m.includes("catálogo")) {
+    if (productos.length > 0) {
+      const lista = productos
+        .map((p) => `• **${p.nombre}** (${p.porciones})`)
+        .join("\n");
+      return `🎂 **Nuestro Catálogo Actual en Tortas y Snak's:**\n\n${lista}\n\nTodos elaborados artesanalmente para distribución tienda a tienda y eventos. ¿Cuál te gustaría cotizar por WhatsApp?`;
     }
   }
 
-  // 2. Tendero / Negocio / Ganancias / Rutas de distribución
+  // 2. Recomendaciones para eventos o número de personas
+  const matchPersonas = m.match(/(\d+)\s*(personas|invitados|amigos|porciones|niños|platos)/);
+  if (matchPersonas || m.includes("evento") || m.includes("fiesta") || m.includes("reunion") || m.includes("reunión") || m.includes("cumpleaños")) {
+    return `¡Para eventos y reuniones te recomendamos nuestras especialidades frescas! 🎉\n\n• **Torta Decorada** (x 14 und) o **Brazo de Reina** (x 14 und).\n• **Torta de Queso** (x 12 und) o **Torta de Vainilla** (x 12 und).\n• **Mantecada tradicional** (x 10 o x 16 und) ideal para compartir.\n\nEscríbenos directamente al WhatsApp **312 316 2831** para coordinar tu pedido 📱`;
+  }
+
+  // 3. Tendero / Negocio / Ganancias / Rutas de distribución
   if (m.includes("ganancia") || m.includes("margen") || m.includes("tienda") || m.includes("local") || m.includes("distribuidor") || m.includes("revender") || m.includes("por mayor") || m.includes("mayoreo") || m.includes("ruta")) {
-    return `🏪 ¡Excelente! Para dueños de tiendas y minimercados, nuestro modelo con **Andrés Suárez** desde **2010** está pensado para darte **alta rotación y buen margen**:\n\n• **Paquete Individual**: Ponqués caseros, tortas en blíster y brownies de rotación diaria en mostrador con empaque hermético y fecha clara.\n• **Tortas y Postres**: Para vitrina refrigerada o encargos especiales de tus clientes del barrio.\n• **Rutas directas**: Te visitamos periódicamente en tu negocio con nuestra flota propia sin que pagues fletes extra.\n\n¿En qué sector o barrio está ubicado tu local? Escríbenos al **312 316 2831** para verificar la ruta que te corresponde.`;
+    return `🏪 ¡Excelente! Para dueños de tiendas y minimercados, nuestro modelo con **Andrés Suárez** desde **2010** está pensado para darte **alta rotación y buen margen**:\n\n• **Brazo de Reina (x 14 und)** y **Mantecada (x 10 o x 16 und)**: De altísima rotación diaria en mostrador.\n• **Torta de Queso (x 12 und)**, **Torta de Vainilla (x 12 und)** y **Torta Decorada (x 14 und)**: Ideales para exhibición en vitrina.\n• **Rutas directas**: Te visitamos periódicamente en tu negocio sin fletes extra.\n\nEscríbenos al **312 316 2831** para verificar la ruta en tu sector.`;
   }
 
-  // 3. Precios y presupuestos (Política de cotización personalizada)
-  if (m.includes("precio") || m.includes("cuesta") || m.includes("vale") || m.includes("cotiz") || m.includes("cuanto") || m.includes("cuánto")) {
-    return `💰 **Cotizaciones y Tarifas TyS**:\n\nEn nuestro sitio web no publicamos precios fijos porque manejamos esquemas preferenciales según tu tipo de pedido:\n\n• 🏪 **Para Tenderos y Minimercados**: Precios mayoristas por paca/docena diseñados para darte un excelente margen de ganancia.\n• 🎂 **Para Eventos y Familias**: Cotizaciones exactas según tamaño, sabor y porciones requeridas.\n\n📱 Don Andrés Suárez te envía la lista de cotización directamente a tu WhatsApp (**312 316 2831**). ¿Deseas cotizar para surtir tu negocio o para una celebración especial?`;
+  // 4. Precios y cotizaciones (sin valores públicos)
+  if (m.includes("precio") || m.includes("cuesta") || m.includes("vale") || m.includes("valor") || m.includes("cotiz") || m.includes("cuanto") || m.includes("cuánto")) {
+    return `📋 **Cotizaciones Personalizadas TyS**:\n\nEn el sitio web no manejamos valores fijos públicos porque ofrecemos tarifas especiales según la presentación, volumen y ruta:\n\n• 🏪 **Para Tiendas y Negocios**: Cotizaciones mayoristas directas.\n• 🎂 **Para Eventos y Familias**: Atención según cantidad y entrega.\n\n📱 Don Andrés Suárez te atiende directamente por WhatsApp (**312 316 2831**). ¿Deseas cotizar alguno de nuestros productos?`;
   }
 
-  // 4. Preguntas sobre conservación, frescura o ingredientes
+  // 5. Conservación, frescura o ingredientes
   if (m.includes("dura") || m.includes("vence") || m.includes("fresco") || m.includes("conserva") || m.includes("nevera") || m.includes("refriger") || m.includes("ingrediente")) {
-    return `🌿 **Calidad y conservación TyS**:\n\n• **Tortas Artesanales**: Deben mantenerse refrigeradas y tienen una vida útil óptima de 4 a 6 días por ser elaboradas artesanalmente sin conservantes agresivos.\n• **Paquetes Individuales**: Vienen con empaque sellado que conserva la humedad y esponjosidad por más de 20 días en estantería a temperatura ambiente.\n\n¿Tienes alguna duda sobre algún producto en particular?`;
+    return `🌿 **Calidad y frescura TyS**:\n\nTodos nuestros productos (**Brazo de Reina**, **Torta de Queso**, **Torta Decorada**, **Mantecada** y **Torta de Vainilla**) son horneados con ingredientes frescos de primera calidad y distribuidos directamente para garantizar máxima suavidad y duración en tu vitrina.\n\n¿Deseas consultar disponibilidad de alguno?`;
   }
 
-  // 5. Saludo interactivo
+  // 6. Saludo interactivo
   if (/^(hola|buenas|buenos|ola|que tal|q tal|buen dia)/.test(m)) {
-    return `¡Hola! 👋 Qué gusto saludarte. Soy **Torti**, tu asesor en **Tortas y Snak's**.\n\n¿Buscas una torta deliciosa para una ocasión especial, o te gustaría surtir tu tienda con nuestros ponqués en paquete individual y repostería artesanal? ¡Cuéntame y te asesoro al instante!`;
+    return `¡Hola! 👋 Qué gusto saludarte. Soy **Torti**, tu asesor en **Tortas y Snak's**.\n\nContamos con **Brazo de Reina (x 14 und)**, **Torta de Queso (x 12 und)**, **Torta Decorada (x 14 und)**, **Mantecada (x 10 o x 16 und)** y **Torta de Vainilla (x 12 und)**. ¿Sobre cuál te gustaría cotizar?`;
   }
 
-  // 6. Si menciona un producto puntual
-  const prod = PRODUCTOS_EJEMPLO.find((p) => m.includes(p.nombre.toLowerCase()) || p.nombre.toLowerCase().includes(m));
+  // 7. Si menciona un producto puntual
+  const prod = productos.find(
+    (p) => m.includes(p.nombre.toLowerCase()) || p.nombre.toLowerCase().includes(m)
+  );
   if (prod) {
-    return `🍰 **${prod.nombre}**\n\n📌 *Detalles:* ${prod.descripcion}\n👥 *Presentación:* ${prod.porciones}\n📦 *Línea:* ${prod.categoria.toUpperCase()}\n\n¿Te gustaría apartar este producto o necesitas saber tiempos de entrega y pedido?`;
+    return `🍰 **${prod.nombre}**\n\n📌 *Detalles:* ${prod.descripcion}\n👥 *Presentación:* ${prod.porciones}\n📦 *Línea:* ${prod.categoria.toUpperCase()}\n\n¿Te gustaría cotizar este producto por WhatsApp al **312 316 2831**?`;
   }
 
-  // 7. Despedida o agradecimiento
+  // 8. Despedida o agradecimiento
   if (m.includes("gracias") || m.includes("vale") || m.includes("perfecto") || m.includes("listo") || m.includes("chao") || m.includes("adios")) {
-    return `¡Con todo el gusto! 😊 Ha sido un placer atenderte. Recuerda que ante cualquier pedido de última hora o consulta de rutas, nos encuentras siempre al WhatsApp **312 316 2831**.\n\n¡Que tengas un excelente día! 🍰✨`;
+    return `¡Con todo el gusto! 😊 Recuerda que para pedidos o consulta de rutas nos encuentras siempre en WhatsApp al **312 316 2831**.\n\n¡Que tengas un excelente día! 🍰✨`;
   }
 
-  // 8. Respuesta conversacional abierta
-  return `Entiendo lo que buscas 😊 En **Tortas y Snak's** te ofrecemos soluciones tanto para celebraciones familiares como para abastecimiento de tiendas.\n\n¿Prefieres que te asesore sobre:\n1️⃣ Opciones de **Tortas y Pasteles** para fechas especiales\n2️⃣ Surtido de **Paquetes Individuales** para tu negocio\n3️⃣ O contactar directamente a nuestro asesor por WhatsApp (**312 316 2831**)?`;
+  // 9. Respuesta conversacional abierta
+  return `Entiendo lo que buscas 😊 En **Tortas y Snak's** te ofrecemos:\n\n• **Brazo de Reina** (x 14 und)\n• **Torta de Queso** (x 12 und)\n• **Torta Decorada** (x 14 und)\n• **Mantecada** (x 10 o x 16 und)\n• **Torta de Vainilla** (x 12 und)\n\nEscríbenos directamente a WhatsApp (**312 316 2831**) o dime cuál presentación te interesa cotizar.`;
 }
 
 export async function POST(req: NextRequest) {
@@ -100,6 +121,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ reply: "¡Hola! Escríbeme tu pregunta y con gusto te asesoro. 😊" });
     }
 
+    const productos = await getCatalogoActual();
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (apiKey && apiKey !== "TU_API_KEY_DE_GEMINI_AQUI" && apiKey.length > 10) {
@@ -107,11 +129,11 @@ export async function POST(req: NextRequest) {
         const contents = [
           {
             role: "user",
-            parts: [{ text: buildSystemPrompt() }],
+            parts: [{ text: buildSystemPrompt(productos) }],
           },
           {
             role: "model",
-            parts: [{ text: "Entendido. Soy Torti de Tortas y Snak's (TyS) de Andrés Suárez. Atenderé a los clientes con calidez, respuestas dinámicas, asesoramiento experto en repostería y tono cercano colombiano." }],
+            parts: [{ text: "Entendido. Soy Torti de Tortas y Snak's (TyS) de Andrés Suárez. Atenderé únicamente con el catálogo real vigente y sin mostrar precios." }],
           },
           ...history.slice(-4).map((h) => ({
             role: h.role === "bot" ? "model" : "user",
@@ -150,13 +172,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const reply = motorLocalAvanzado(message, history);
+    const reply = motorLocalAvanzado(message, productos);
     return NextResponse.json({ reply });
-
   } catch (error) {
     console.error("Chatbot API error:", error);
     return NextResponse.json({
-      reply: "¡Hola! Para una respuesta inmediata, también puedes escribirnos directamente a nuestro WhatsApp oficial: **312 316 2831** 📲",
+      reply: "¡Hola! Para una respuesta inmediata, escríbenos directamente a nuestro WhatsApp oficial: **312 316 2831** 📲",
     });
   }
 }
